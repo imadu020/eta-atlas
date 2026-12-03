@@ -1,0 +1,889 @@
+#!/usr/bin/env python3
+"""ETA Atlas — static site generator. Run: python3 build.py
+Colour: hard signage yellow #FFD500 on pure white, ink black — airport wayfinding colours.
+Host (planned): eta-atlas.pages.dev
+PLAIN RULES: this site never takes an application and never charges for anything.
+It tells travellers which travel authorisation they need, what it officially costs,
+and sends them to the ONE official government address. Every fact carries a source
+and a checked-on date. Information only — not immigration advice."""
+import json, os
+
+BASE = "https://eta-atlas.pages.dev"
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CHECKED = "3 December 2026"
+ACCENT = "#FFD500"
+
+LOGO = ('<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">'
+        '<path d="M32 6 L58 52 L38 52 L32 40 L26 52 L6 52 Z" fill="#111"/></svg>')
+
+NAV = [("/", "Home"), ("/systems/", "All Systems"), ("/compare/", "Compare"),
+       ("/passports/", "By Passport"), ("/changes/", "What Changed"), ("/official-links/", "Official Links"),
+       ("/faq/", "FAQ")]
+
+SISTERS = [
+    ("Work-Abroad Finder", "W", "#283593", "https://work-abroad-finder.pages.dev/?ref=eta-atlas", "Working holidays open to your passport"),
+    ("Descent Atlas", "D", "#008080", "https://citizenship-atlas.pages.dev/?ref=eta-atlas", "Citizenship through a parent or grandparent"),
+    ("UAE Status & Fines Hub", "U", "#BF360C", "https://uae-fines-hub.pages.dev/?ref=eta-atlas", "UAE visa status, grace periods and fines in plain words"),
+    ("WebMint", "M", "#25FB8E", "https://mytoolverse.pages.dev/?ref=eta-atlas", "Every free tool and website in one place"),
+    ("ScholarPath", "S", "#008000", "https://web.scholarpath.workers.dev/?ref=eta-atlas", "Scholarships for Pakistani students"),
+]
+
+# ---------------------------------------------------------------- systems
+# fee / validity / stay / processing verified 3 Dec 2026 from official or primary sources.
+SYSTEMS = [
+ dict(slug="etias", name="ETIAS", dest="Europe — 30 countries", region="Schengen area + Cyprus",
+      status="Not in operation", live=False,
+      status_line="Not started. No launch date has been set; 2027 is the earliest expectation.",
+      fee="€20 (free for under-18s and over-70s)", validity="3 years, or until your passport expires",
+      stay="Up to 90 days in any 180-day period", processing="Not open yet — nobody can apply today",
+      official="https://travel-europe.europa.eu/etias", official_label="travel-europe.europa.eu",
+      operator="European Union (European Commission / eu-LISA)",
+      who="Visa-free visitors from around 59 countries — including the US, UK, Canada, Australia, Brazil and Japan — travelling to 30 European countries for short stays.",
+      steps=["Do nothing yet. ETIAS is not in operation and no application exists.",
+             "When the EU announces a start date (it has promised several months of notice), apply only on the official site linked here.",
+             "Pay the €20 fee by card. Most decisions are expected within minutes, some within days.",
+             "Travel with the same passport you applied with — the authorisation is linked to it."],
+      notes=["Any website selling an 'ETIAS application' today is not official — there is nothing to sell.",
+             "ETIAS is not a visa. If you need a Schengen visa for your nationality, ETIAS will never apply to you.",
+             "The old 'last quarter of 2026' launch window was removed from the EU portal in July 2026."],
+      source="European Commission — official ETIAS portal (travel-europe.europa.eu), read 3 December 2026",
+      faq=[("Do I need ETIAS for a trip in 2026 or early 2027?",
+            "No. ETIAS is not in operation, no start date has been set, and the EU has promised to announce the date several months in advance. Until then, visa-free visitors travel as before — but expect EES fingerprint checks at the border."),
+           ("How much will ETIAS cost?",
+            "€20 per person, free for travellers under 18 and over 70. Pay only on the official EU site when it opens — the fee is charged once and the authorisation lasts 3 years."),
+           ("Is ETIAS a visa?",
+            "No. It is a pre-travel authorisation for people who already travel visa-free. If your nationality needs a Schengen visa, you keep applying for the visa instead.")]),
+ dict(slug="ees", name="EES", dest="Europe — Schengen borders", region="All Schengen external borders",
+      status="Live since 10 April 2026", live=True,
+      status_line="Fully operational at all Schengen external borders since 10 April 2026.",
+      fee="Free — there is nothing to pay and nothing to apply for", validity="Your border record is kept for 3 years",
+      stay="The system counts your 90-in-180 days automatically", processing="Happens at the border booth on your first entry",
+      official="https://travel-europe.europa.eu/ees", official_label="travel-europe.europa.eu",
+      operator="European Union (European Commission / eu-LISA)",
+      who="Every non-EU visitor entering the Schengen area for a short stay — visa-free travellers and visa holders alike.",
+      steps=["There is no form and no website to apply on. Anyone selling an 'EES application' is a scam.",
+             "On your first entry, a border officer takes your fingerprints and a face photo and creates your EES record.",
+             "On later trips the system checks your record and counts your days automatically.",
+             "Passport stamping is replaced by the digital record."],
+      notes=["First-time enrolment can add time at busy airports — allow extra time for connections in summer.",
+             "Refusing the fingerprint/photo check means refusing entry; EES is not optional.",
+             "EES and ETIAS are different: EES records you AT the border; ETIAS (when it starts) is permission checked BEFORE you travel."],
+      source="European Commission — EES pages (travel-europe.europa.eu), read 3 December 2026",
+      faq=[("Do I need to apply for EES before I fly?",
+            "No. EES has no application, no fee and no website form. Your fingerprints and photo are taken at the border on your first entry."),
+           ("Does EES replace my passport stamp?",
+            "Yes. Entries and exits are recorded digitally, and the system counts your 90-in-180 days for you."),
+           ("Who is exempt from EES?",
+            "EU, EEA and Swiss citizens, and holders of EU residence permits or long-stay visas, are not recorded in EES.")]),
+ dict(slug="uk-eta", name="UK ETA", dest="United Kingdom", region="United Kingdom",
+      status="Live — strictly enforced", live=True,
+      status_line="Live, and since 25 February 2026 airlines must check it before boarding.",
+      fee="£20", validity="2 years, or until your passport expires",
+      stay="Visits of up to 6 months at a time", processing="Usually minutes; GOV.UK advises applying at least 3 working days ahead",
+      official="https://www.gov.uk/guidance/apply-for-an-electronic-travel-authorisation-eta", official_label="gov.uk",
+      operator="UK Home Office",
+      who="Visitors who do not need a UK visa — including EU, US, Canadian, Australian and Japanese citizens. British and Irish citizens do not need one.",
+      steps=["Apply in the official UK ETA app (fastest) or on GOV.UK — nowhere else.",
+             "You need your passport, an email address and a payment card. The fee is £20.",
+             "Most people get a decision within minutes; allow up to 3 working days.",
+             "Travel on the same passport — the ETA is linked to it. A new passport means a new ETA."],
+      notes=["22.6 million ETAs were granted in the year ending September 2026 (Home Office statistics).",
+             "Without a valid ETA (or a visa/status), the airline must refuse boarding — this has been enforced since 25 February 2026.",
+             "An ETA is not a visa and does not guarantee entry; it is permission to travel to the UK border."],
+      source="GOV.UK and UK Home Office immigration statistics, year ending September 2026, read 3 December 2026",
+      faq=[("How much does a UK ETA cost?",
+            "£20, paid once in the official UK ETA app or on GOV.UK. It lasts 2 years. Any site charging more is adding its own fee."),
+           ("Do EU citizens need a UK ETA?",
+            "Yes. Since April 2025, visa-free visitors from Europe need an ETA too. Only British and Irish citizens are exempt."),
+           ("Can I transit the UK on an ETA?",
+            "If you pass through UK border control during your connection, you need an ETA (or a visa). Airside transit without crossing border control does not.")]),
+ dict(slug="esta", name="ESTA", dest="United States", region="United States",
+      status="Live", live=True,
+      status_line="Live since 2009 — the fee rose to $40 in September 2025 and is inflation-adjusted each year.",
+      fee="US$40.62 (US$10.62 if refused)", validity="2 years, or until your passport expires",
+      stay="Up to 90 days per trip", processing="Usually minutes; CBP advises applying at least 72 hours before departure",
+      official="https://esta.cbp.dhs.gov", official_label="esta.cbp.dhs.gov",
+      operator="US Customs and Border Protection (CBP)",
+      who="Citizens of the 42 Visa Waiver Program countries visiting the US for tourism, business or transit of up to 90 days.",
+      steps=["Apply only on esta.cbp.dhs.gov or the official ESTA mobile app.",
+             "Pay the fee by card — $40.62 for applications approved on or after 16 October 2026.",
+             "Most applications are decided within minutes; some take up to 72 hours.",
+             "A new passport means a new ESTA. Print or save your application number."],
+      notes=["The fee was $21 for years. A 2025 law (Public Law 119-21) raised it to $40 from 30 September 2025, with yearly inflation adjustments ($40.27 in early 2026, $40.62 from 16 October 2026).",
+             "Third-party sites routinely charge $100–160 for the same form. The official total is $40.62 — pay only on the .gov site.",
+             "An approved ESTA lets you board and ask for admission; the border officer still decides."],
+      source="US Customs and Border Protection / Federal Register ESTA fee notices, read 3 December 2026",
+      faq=[("How much is ESTA in 2026?",
+            "$40.62 for an approved application (from 16 October 2026). If you are refused, only the $10.62 processing part is kept. The fee adjusts for inflation each fiscal year, so check the official site on the day you apply."),
+           ("Who can use ESTA?",
+            "Citizens of the 42 Visa Waiver Program countries, for visits of up to 90 days. Canadians do not need an ESTA. Everyone else needs a US visa."),
+           ("How long is ESTA valid?",
+            "Two years, or until the passport you applied with expires — whichever comes first. A new passport means a new ESTA.")]),
+ dict(slug="canada-eta", name="Canada eTA", dest="Canada", region="Canada",
+      status="Live", live=True,
+      status_line="Live — needed only for flying to or through Canada.",
+      fee="CA$7", validity="Up to 5 years, or until your passport expires",
+      stay="Usually up to 6 months per visit", processing="Most are approved by email within minutes",
+      official="https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta.html", official_label="canada.ca",
+      operator="Immigration, Refugees and Citizenship Canada (IRCC)",
+      who="Visa-free travellers flying to or transiting through Canada. US citizens are exempt. Travellers arriving by car, bus, train or boat do not need an eTA.",
+      steps=["Apply only on canada.ca — the fee is CA$7, not the $50+ charged by copycat sites.",
+             "You need your passport, an email address and a credit or debit card.",
+             "Most eTAs are approved within minutes and linked to your passport automatically.",
+             "Check the passport number on the approval email carefully — a typo means it will not match at check-in."],
+      notes=["Some travellers — including citizens of Brazil, Mexico and the Philippines — can apply for an eTA for air travel if they have held a Canadian visa in the past 10 years or hold a valid US non-immigrant visa. Otherwise they need a visitor visa.",
+             "Canadian citizens (including dual citizens) cannot apply for an eTA — they must travel on a Canadian passport.",
+             "An eTA is only for air travel. Arriving by land or sea needs no eTA."],
+      source="IRCC — canada.ca eTA pages, read 3 December 2026",
+      faq=[("How much does a Canada eTA cost?",
+            "CA$7 on the official canada.ca site. Sites charging $50 or more are intermediaries."),
+           ("Do I need an eTA to drive into Canada?",
+            "No. The eTA is only for flying to or through Canada. Land and sea arrivals do not need one (you still need the right passport or visa for your nationality)."),
+           ("How long is an eTA valid?",
+            "Up to 5 years, linked to your passport. If you renew your passport, you need a new eTA.")]),
+ dict(slug="australia-eta", name="Australia ETA", dest="Australia", region="Australia",
+      status="Live", live=True,
+      status_line="Live — applied for only inside the official Australian ETA app.",
+      fee="AUD 20 app service charge (no visa application charge)", validity="12 months, or until your passport expires",
+      stay="Up to 3 months per visit", processing="Usually granted quickly; apply before you book travel",
+      official="https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601", official_label="immi.homeaffairs.gov.au",
+      operator="Australian Department of Home Affairs",
+      who="Holders of 34 eligible passports — including the US, Canada, the UK, Japan, South Korea, Singapore, Malaysia and most of Europe — visiting for tourism or business-visitor activities.",
+      steps=["Download the official Australian ETA app (publisher: Australian Department of Home Affairs).",
+             "Scan your passport, take a live photo, answer the questions and pay the AUD 20 service charge.",
+             "You must be outside Australia when you apply and when it is granted.",
+             "The ETA is stored electronically against your passport — there is no sticker or paper."],
+      notes=["European passport holders on the list can instead choose the free eVisitor (subclass 651), applied for online through ImmiAccount — compare before paying the AUD 20.",
+             "Australian citizens cannot hold an ETA and must enter on an Australian passport.",
+             "If your passport is not on the 34-country list, the usual route is a Visitor visa (subclass 600)."],
+      source="Australian Department of Home Affairs — Electronic Travel Authority (subclass 601), read 3 December 2026",
+      faq=[("How much does the Australia ETA cost?",
+            "AUD 20 — a service charge for using the official app. There is no visa application charge and no other official fee."),
+           ("Can Europeans avoid the AUD 20?",
+            "Often, yes. Most European passports are also eligible for the free eVisitor (subclass 651), applied for online. The ETA app is faster for many people; the eVisitor is free."),
+           ("How long can I stay on an ETA?",
+            "Up to 3 months per visit, with as many visits as you like during the ETA's 12-month validity.")]),
+ dict(slug="nzeta", name="NZeTA", dest="New Zealand", region="New Zealand",
+      status="Live", live=True,
+      status_line="Live — request it before you board; most visitors also pay the NZ$100 visitor levy in the same payment.",
+      fee="NZ$17 in the app or NZ$23 online, plus the NZ$100 IVL for most visitors (NZ$117 / NZ$123 total)",
+      validity="2 years", stay="Up to 3 months per visit (6 months for UK passport holders)",
+      processing="Allow 72 hours", official="https://nzeta.immigration.govt.nz", official_label="nzeta.immigration.govt.nz",
+      operator="Immigration New Zealand",
+      who="Citizens of the 60 visa-waiver countries, cruise passengers, and Australian permanent residents. Australian citizens do not need one.",
+      steps=["Request it in the official NZeTA app (NZ$17) or on the Immigration New Zealand website (NZ$23).",
+             "Most visitors also pay the NZ$100 International Visitor Conservation and Tourism Levy (IVL) in the same transaction.",
+             "Allow 72 hours for processing before you fly.",
+             "Complete the free New Zealand Traveller Declaration separately before arrival."],
+      notes=["The IVL rose to NZ$100 in October 2024. It is a levy, not part of the NZeTA fee — NZ$117 by app is the complete official total for most visitors.",
+             "Transit passengers through Auckland do not pay the IVL.",
+             "Any total well above NZ$117/NZ$123 signals a third-party margin, not a government charge."],
+      source="Immigration New Zealand and NZ Customs schedule of fees, read 3 December 2026",
+      faq=[("How much does an NZeTA really cost?",
+            "NZ$17 in the official app or NZ$23 online, plus the NZ$100 visitor levy for most travellers — NZ$117 or NZ$123 in total. That is the whole official price."),
+           ("How long is an NZeTA valid?",
+            "Two years, for multiple visits of up to 3 months each (6 months for UK passport holders)."),
+           ("Do Australians need an NZeTA?",
+            "Australian citizens do not. Australian permanent residents do.")]),
+ dict(slug="k-eta", name="K-ETA", dest="South Korea", region="South Korea",
+      status="Live — with a temporary exemption for 22 countries", live=True,
+      status_line="Live. Travellers from 22 countries are temporarily exempt until 31 December 2027 — extended again on 23 November 2026.",
+      fee="₩10,000 (about US$7)", validity="3 years, or until your passport expires",
+      stay="The visa-free stay for your nationality (commonly 90 days)", processing="Usually within 72 hours",
+      official="https://www.k-eta.go.kr", official_label="k-eta.go.kr",
+      operator="Korea Immigration Service, Ministry of Justice",
+      who="Visa-free visitors to South Korea who are not covered by the temporary exemption. Children aged 17 and under and adults 65 and over never need one.",
+      steps=["Check whether your passport is on the temporary-exemption list (22 countries, until 31 December 2027). If it is, you may skip K-ETA — fill in an arrival card instead.",
+             "If you need one, apply only on k-eta.go.kr or the official K-ETA app. The fee is ₩10,000.",
+             "Apply at least 72 hours before departure; decisions usually arrive within 72 hours.",
+             "Holding a valid K-ETA also exempts you from the arrival card."],
+      notes=["The exemption was extended for one more year on 23 November 2026 — trips through 2027 are covered for the 22 listed countries.",
+             "The exemption does not help if your nationality is not on the list — Malaysia, Thailand and the Philippines, for example, still need a K-ETA (or a visa).",
+             "The exemption has been extended year by year; do not assume 2028 is covered."],
+      source="Korea Ministry of Justice announcement via korea.net (23 November 2026) and k-eta.go.kr, read 3 December 2026",
+      faq=[("Do Americans need a K-ETA in 2027?",
+            "No. The United States is one of the 22 temporarily exempt countries, and on 23 November 2026 Korea extended the exemption to 31 December 2027. Fill in an arrival card instead — or hold a voluntary K-ETA to skip it."),
+           ("How much does K-ETA cost?",
+            "₩10,000 (about US$7), paid only on k-eta.go.kr or the official app. It is valid for 3 years."),
+           ("Who never needs a K-ETA?",
+            "Travellers aged 17 and under and 65 and over, whatever their passport, plus citizens of the 22 exempt countries until 31 December 2027.")]),
+ dict(slug="eta-il", name="ETA-IL", dest="Israel", region="Israel",
+      status="Live — mandatory since 1 January 2025", live=True,
+      status_line="Mandatory for visa-exempt visitors since 1 January 2025.",
+      fee="₪25 (about US$7)", validity="Up to 2 years, or until your passport expires",
+      stay="Up to 90 days per visit", processing="Usually 24–72 hours; PIBA advises applying at least 72 hours before booking travel",
+      official="https://israel-entry.piba.gov.il", official_label="israel-entry.piba.gov.il",
+      operator="Population and Immigration Authority (PIBA), Israel",
+      who="Every visitor — including children — travelling on a passport from a visa-exempt country, for tourism, business meetings or short visits.",
+      steps=["Apply only on the official portal, israel-entry.piba.gov.il — the address must end in piba.gov.il.",
+             "Pay the ₪25 fee by card. It is non-refundable.",
+             "Decisions usually arrive within 24–72 hours.",
+             "A new passport, or a change of name or citizenship, means a new ETA-IL."],
+      notes=["The fee is 25 shekels. A site asking for a three-figure sum in dollars is not the Israeli government.",
+             "Holders of valid Israeli visas and Israeli citizens do not need an ETA-IL.",
+             "An ETA-IL is screening, not a guarantee of entry — the border officer decides."],
+      source="Population and Immigration Authority (PIBA) — official ETA-IL help centre, read 3 December 2026",
+      faq=[("How much does ETA-IL cost?",
+            "₪25 — about US$7 — paid on the official PIBA portal. Anything much higher is a third-party charge."),
+           ("How long is ETA-IL valid?",
+            "Up to 2 years, for multiple visits of up to 90 days each, or until your passport expires."),
+           ("Do children need an ETA-IL?",
+            "Yes. Every visa-exempt visitor of any age needs one; a parent or guardian applies on the child's behalf.")]),
+]
+
+SYS = {s["slug"]: s for s in SYSTEMS}
+
+# ---------------------------------------------------------------- passports
+# codes per system family:
+#  schengen: eu | free | visa      uk: citizen | free | visa
+#  us: citizen | canadian | vwp | visa     ca: citizen | us | eta | partial | visa
+#  au: citizen | nz | eta | eta_evisitor | visa
+#  nz: citizen | au | waiver | visa        kr: citizen | exempt | keta | visa
+#  il: free | visa | blocked
+PASSPORTS = [
+ dict(name="United States", slug="united-states", schengen="free", uk="free", us="citizen", ca="us", au="eta", nz="waiver", kr="exempt", il="free"),
+ dict(name="Canada", slug="canada", schengen="free", uk="free", us="canadian", ca="citizen", au="eta", nz="waiver", kr="exempt", il="free"),
+ dict(name="United Kingdom", slug="united-kingdom", schengen="free", uk="citizen", us="vwp", ca="eta", au="eta_evisitor", nz="waiver", kr="exempt", il="free"),
+ dict(name="Ireland", slug="ireland", schengen="eu", uk="citizen", us="vwp", ca="eta", au="eta_evisitor", nz="waiver", kr="keta", il="free"),
+ dict(name="Germany", slug="germany", schengen="eu", uk="free", us="vwp", ca="eta", au="eta_evisitor", nz="waiver", kr="exempt", il="free"),
+ dict(name="France", slug="france", schengen="eu", uk="free", us="vwp", ca="eta", au="eta_evisitor", nz="waiver", kr="exempt", il="free"),
+ dict(name="Italy", slug="italy", schengen="eu", uk="free", us="vwp", ca="eta", au="eta_evisitor", nz="waiver", kr="exempt", il="free"),
+ dict(name="Spain", slug="spain", schengen="eu", uk="free", us="vwp", ca="eta", au="eta_evisitor", nz="waiver", kr="exempt", il="free"),
+ dict(name="Netherlands", slug="netherlands", schengen="eu", uk="free", us="vwp", ca="eta", au="eta_evisitor", nz="waiver", kr="exempt", il="free"),
+ dict(name="Poland", slug="poland", schengen="eu", uk="free", us="vwp", ca="eta", au="eta_evisitor", nz="waiver", kr="exempt", il="free"),
+ dict(name="Sweden", slug="sweden", schengen="eu", uk="free", us="vwp", ca="eta", au="eta_evisitor", nz="waiver", kr="exempt", il="free"),
+ dict(name="Switzerland", slug="switzerland", schengen="eu", uk="free", us="vwp", ca="eta", au="eta_evisitor", nz="waiver", kr="keta", il="free"),
+ dict(name="Australia", slug="australia", schengen="free", uk="free", us="vwp", ca="eta", au="citizen", nz="au", kr="exempt", il="free"),
+ dict(name="New Zealand", slug="new-zealand", schengen="free", uk="free", us="vwp", ca="eta", au="nz", nz="citizen", kr="exempt", il="free"),
+ dict(name="Japan", slug="japan", schengen="free", uk="free", us="vwp", ca="eta", au="eta", nz="waiver", kr="exempt", il="free"),
+ dict(name="South Korea", slug="south-korea", schengen="free", uk="free", us="vwp", ca="eta", au="eta", nz="waiver", kr="citizen", il="free"),
+ dict(name="Singapore", slug="singapore", schengen="free", uk="free", us="vwp", ca="eta", au="eta", nz="waiver", kr="exempt", il="free"),
+ dict(name="Malaysia", slug="malaysia", schengen="visa", uk="free", us="visa", ca="visa", au="eta", nz="waiver", kr="keta", il="blocked"),
+ dict(name="Brazil", slug="brazil", schengen="free", uk="free", us="visa", ca="partial", au="visa", nz="waiver", kr="keta", il="free"),
+ dict(name="Mexico", slug="mexico", schengen="free", uk="free", us="visa", ca="partial", au="visa", nz="waiver", kr="keta", il="free"),
+ dict(name="Argentina", slug="argentina", schengen="free", uk="free", us="visa", ca="visa", au="visa", nz="waiver", kr="keta", il="free"),
+ dict(name="Chile", slug="chile", schengen="free", uk="free", us="vwp", ca="visa", au="visa", nz="waiver", kr="keta", il="free"),
+ dict(name="India", slug="india", schengen="visa", uk="visa", us="visa", ca="visa", au="visa", nz="visa", kr="visa", il="visa"),
+ dict(name="Pakistan", slug="pakistan", schengen="visa", uk="visa", us="visa", ca="visa", au="visa", nz="visa", kr="visa", il="visa"),
+]
+
+def verdict(p, slug):
+    """Return (code, headline, detail) for passport p and system slug."""
+    s = SYS[slug]
+    if slug == "etias":
+        c = p["schengen"]
+        if c == "eu": return ("none", "No ETIAS needed", "EU, EEA and Swiss citizens are exempt — ETIAS is only for visa-free visitors from outside Europe.")
+        if c == "free": return ("future", "ETIAS — not yet", "You travel visa-free today. When ETIAS launches (no date set; 2027 at the earliest) you will need one before you fly: €20, valid 3 years.")
+        return ("visa", "Schengen visa required", "Your nationality needs a Schengen visa. ETIAS does not apply to you and never replaces the visa.")
+    if slug == "ees":
+        c = p["schengen"]
+        if c == "eu": return ("none", "No EES record", "EU, EEA and Swiss citizens are not recorded in EES.")
+        return ("border", "EES at the border", "On your first entry your fingerprints and a photo are taken and your days are counted automatically. Free — nothing to apply for.")
+    if slug == "uk-eta":
+        c = p["uk"]
+        if c == "citizen": return ("none", "No ETA needed", "British and Irish citizens do not need a UK ETA.")
+        if c == "free": return ("need", "UK ETA required — £20", "Apply in the UK ETA app or on GOV.UK before you travel. Valid 2 years. Without it, the airline must refuse boarding.")
+        return ("visa", "UK visa required", "Your nationality needs a UK visitor visa. An ETA is not an alternative.")
+    if slug == "esta":
+        c = p["us"]
+        if c == "citizen": return ("none", "No ESTA needed", "US citizens travel on their US passport.")
+        if c == "canadian": return ("none", "No ESTA needed", "Canadian citizens do not use ESTA and are normally admitted for up to 6 months.")
+        if c == "vwp": return ("need", "ESTA required — US$40.62", "Apply on esta.cbp.dhs.gov at least 72 hours before departure. Valid 2 years, stays up to 90 days.")
+        return ("visa", "US visa required", "Your nationality is not in the Visa Waiver Program, so ESTA is not available — you need a US visitor visa.")
+    if slug == "canada-eta":
+        c = p["ca"]
+        if c == "citizen": return ("none", "No eTA needed", "Canadian citizens travel on their Canadian passport.")
+        if c == "us": return ("none", "No eTA needed", "US citizens are exempt from the eTA.")
+        if c == "eta": return ("need", "eTA required to fly — CA$7", "Apply on canada.ca. Most approvals arrive by email within minutes. Only needed for air travel.")
+        if c == "partial": return ("conditional", "eTA possible — check the condition", "You can apply for an eTA for air travel if you have held a Canadian visa in the past 10 years or hold a valid US non-immigrant visa. Otherwise you need a visitor visa.")
+        return ("visa", "Visitor visa required", "Your nationality needs a Canadian visitor visa. The eTA is not available to you.")
+    if slug == "australia-eta":
+        c = p["au"]
+        if c == "citizen": return ("none", "No ETA needed", "Australian citizens enter on their Australian passport.")
+        if c == "nz": return ("special", "No ETA — visa on arrival", "New Zealand citizens are granted a Special Category visa (subclass 444) on arrival in Australia.")
+        if c == "eta": return ("need", "Australia ETA required — AUD 20", "Apply in the official Australian ETA app before you travel. Valid 12 months, stays up to 3 months.")
+        if c == "eta_evisitor": return ("need", "ETA (AUD 20) or free eVisitor", "Your passport can use the ETA app (AUD 20 service charge) or the free eVisitor (subclass 651) applied for online. Compare before you pay.")
+        return ("visa", "Visitor visa required", "Your passport is not on the ETA list. The usual route is a Visitor visa (subclass 600).")
+    if slug == "nzeta":
+        c = p["nz"]
+        if c == "citizen": return ("none", "No NZeTA needed", "New Zealand citizens travel on their New Zealand passport.")
+        if c == "au": return ("none", "No NZeTA needed", "Australian citizens do not need an NZeTA. (Australian permanent residents do.)")
+        if c == "waiver": return ("need", "NZeTA required — NZ$117 by app", "Request it in the official app (NZ$17) or online (NZ$23); most visitors also pay the NZ$100 IVL in the same payment. Allow 72 hours.")
+        return ("visa", "Visitor visa required", "Your nationality is not visa-waiver for New Zealand, so you need a visitor visa instead of an NZeTA.")
+    if slug == "k-eta":
+        c = p["kr"]
+        if c == "citizen": return ("none", "No K-ETA needed", "Korean citizens travel on their Korean passport.")
+        if c == "exempt": return ("exempt", "Exempt until 31 Dec 2027", "Your passport is one of the 22 temporarily exempt countries. Until 31 December 2027 you skip K-ETA and fill in an arrival card instead.")
+        if c == "keta": return ("need", "K-ETA required — ₩10,000", "Apply on k-eta.go.kr at least 72 hours before departure. Valid 3 years. (Travellers 17 and under and 65 and over are always exempt.)")
+        return ("visa", "Korean visa required", "Your nationality needs a visa for South Korea. K-ETA is only for visa-free visitors.")
+    if slug == "eta-il":
+        c = p["il"]
+        if c == "free": return ("need", "ETA-IL required — ₪25", "Apply on israel-entry.piba.gov.il before you fly. Valid up to 2 years, stays up to 90 days.")
+        if c == "blocked": return ("special", "Travel not possible on this passport", "Malaysian passports are marked 'valid for all countries except Israel', so travel to Israel is not possible on a Malaysian passport.")
+        return ("visa", "Israeli visa required", "Your nationality needs a B/2 visitor visa for Israel. ETA-IL is only for visa-exempt passports.")
+    raise KeyError(slug)
+
+# ---------------------------------------------------------------- changes log
+CHANGES = [
+ ("23 November 2026", "K-ETA exemption extended to 31 December 2027",
+  "Korea's Ministry of Justice extended the temporary K-ETA exemption for 22 countries by one more year. Trips through 2027 are covered; 2028 has not been announced.",
+  "Korea Ministry of Justice, via korea.net"),
+ ("16 October 2026", "ESTA fee adjusted to US$40.62",
+  "The yearly inflation adjustment set the ESTA total at $40.62 for approved applications ($10.62 if refused). The base fee rose from $21 to $40 on 30 September 2025.",
+  "US CBP / Federal Register fee notices"),
+ ("July 2026", "EU quietly removes the ETIAS launch window",
+  "The official ETIAS portal dropped its 'last quarter of 2026' launch wording and now says only that the system is not in operation. No new date has been set; the EU promises several months of notice.",
+  "European Commission — official ETIAS portal"),
+ ("April 2026", "UK ETA fee rises to £20",
+  "The Home Office raised the ETA fee to £20 per application. It remains valid for 2 years.",
+  "UK Home Office"),
+ ("10 April 2026", "EES fully operational at all Schengen borders",
+  "The Entry/Exit System completed its rollout: fingerprints and photos at the border, digital day-counting, no more passport stamps for visitors.",
+  "European Commission"),
+ ("25 February 2026", "UK ETA enforcement begins",
+  "Airlines and other carriers must check that visa-free visitors hold a valid ETA (or visa/status) before boarding. No permission, no flight.",
+  "UK Home Office"),
+ ("30 September 2025", "ESTA fee rises from $21 to $40",
+  "A US law (Public Law 119-21) almost doubled the ESTA fee and added yearly inflation adjustments.",
+  "US CBP / Federal Register"),
+ ("1 January 2025", "ETA-IL becomes mandatory for Israel",
+  "Visa-exempt visitors to Israel must hold an approved ETA-IL (₪25) before flying.",
+  "Population and Immigration Authority (PIBA)"),
+ ("1 October 2024", "New Zealand visitor levy rises to NZ$100",
+  "The International Visitor Conservation and Tourism Levy (IVL) rose to NZ$100, paid together with the NZeTA or a visitor visa.",
+  "Immigration New Zealand"),
+]
+
+HOME_FAQ = [
+ ("Do I need ETIAS right now?", "No. ETIAS has not started and has no launch date. The EU promises several months of notice; 2027 is the earliest expectation. Anyone selling you an ETIAS today is not official."),
+ ("What is the difference between an ETA, ESTA and ETIAS?", "They are the same idea run by different governments: ESTA is America's, ETIAS will be Europe's, the UK ETA is Britain's, and Canada, Australia, New Zealand, Korea and Israel each run their own. None of them is a visa, and none of them works for another country."),
+ ("How do I know an application site is official?", "Check the address. Official sites are government addresses: esta.cbp.dhs.gov, gov.uk, canada.ca, travel-europe.europa.eu, k-eta.go.kr, israel-entry.piba.gov.il, nzeta.immigration.govt.nz, and the Australian ETA app published by the Department of Home Affairs. The fee is the second test — if the price is far above the official fee on this site, you are on a commercial copy."),
+ ("Can one authorisation cover a whole trip?", "No. Each system belongs to one destination. A trip through London to New York and on to Toronto can need a UK ETA, an ESTA and a Canada eTA — three separate applications."),
+ ("What happens if I arrive without one?", "For the UK, the US, Canada, Korea and Israel, the airline checks before boarding and must refuse you without the right authorisation. Apply days ahead, not at the airport."),
+]
+
+FAQ_PAGE = HOME_FAQ + [
+ ("Is ETA Atlas a government website?", "No. ETA Atlas is an independent guide. We never take applications and never charge anything — we show you what you need and send you to the one official government address to apply."),
+ ("Why do fees change so often?", "Governments adjust them: the ESTA fee now rises with inflation every year, the UK ETA rose to £20 in April 2026, and New Zealand tripled its visitor levy in 2024. That is why every page here carries the date it was last checked."),
+ ("Does an approved authorisation guarantee entry?", "No. It is permission to travel to the border. The border officer makes the final decision, as with visa-free travel before these systems existed."),
+ ("My passport was renewed. Is my authorisation still valid?", "No. Every system links the authorisation to the passport number. A new passport means a new application — UK ETA, ESTA, eTA, ETA, NZeTA, K-ETA and ETA-IL all work this way."),
+]
+
+# ---------------------------------------------------------------- templates
+def head(title, desc, path, extra=""):
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{BASE}{path}">
+<meta property="og:site_name" content="ETA Atlas">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{BASE}{path}">
+<meta property="og:image" content="{BASE}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="{ACCENT}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+{extra}</head>
+"""
+
+def header(current):
+    links = "".join(
+        f'<a href="{u}"{" aria-current=\"page\"" if u == current else ""}>{t}</a>' for u, t in NAV)
+    return f"""<body>
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="/"><span class="logo-mark">{LOGO}</span>ETA Atlas</a>
+    <nav class="main-nav" aria-label="Main">{links}</nav>
+  </div>
+</header>
+"""
+
+def sisters():
+    cards = "".join(
+        f'<a class="sister-card" style="--sc:{c}" href="{u}" target="_blank" rel="noopener">'
+        f'<span class="sister-mark">{m}</span><span class="sister-body"><strong>{n}</strong>'
+        f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
+        for n, m, c, u, d in SISTERS)
+    return f"""<section class="sisters wrap">
+  <h2>More free tools from the same maker</h2>
+  <div class="sister-grid">{cards}</div>
+</section>
+"""
+
+def footer(smartlink=""):
+    return f"""{sisters()}
+<footer class="site-footer">
+  <div class="wrap foot-in">
+    <p><strong>ETA Atlas</strong> — every travel authorisation, one check. An independent guide, not a government website. We never take applications and never charge for anything: we show you what you need and send you to the official address.</p>
+    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a>{smartlink}</p>
+    <p class="foot-note">Facts checked on {CHECKED}. Entry rules change often — always confirm on the official site before you travel.</p>
+  </div>
+</footer>
+<script src="/assets/js/ads.js" defer></script>
+</body>
+</html>
+"""
+
+AD_TOP = '<div class="ad-slot wrap" data-slot="page-top"></div>\n'
+AD_BOT = '<div class="ad-slot wrap" data-slot="page-bottom"></div>\n'
+
+def faq_html(items):
+    return "".join(f'<div class="faq-item"><h3>{q}</h3><p>{a}</p></div>' for q, a in items)
+
+def faq_schema(items):
+    data = {"@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": q,
+                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
+
+def web_schema(name, desc, path):
+    data = {"@context": "https://schema.org", "@type": "WebPage", "name": name,
+            "description": desc, "url": BASE + path,
+            "isPartOf": {"@type": "WebSite", "name": "ETA Atlas", "url": BASE + "/"}}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
+
+CODE_CLASS = {"need": "chip-need", "future": "chip-future", "none": "chip-none",
+              "visa": "chip-visa", "border": "chip-border", "exempt": "chip-none",
+              "conditional": "chip-future", "special": "chip-future"}
+CODE_LABEL = {"need": "Apply before you fly", "future": "Coming — not yet", "none": "Nothing needed",
+              "visa": "Visa required", "border": "At the border", "exempt": "Exempt for now",
+              "conditional": "Check the condition", "special": "Special case"}
+
+def verdict_rows(p):
+    rows = ""
+    for s in SYSTEMS:
+        code, head_line, detail = verdict(p, s["slug"])
+        rows += (f'<tr><td><a href="/systems/{s["slug"]}/">{s["name"]}</a><br>'
+                 f'<span class="muted">{s["dest"]}</span></td>'
+                 f'<td><span class="chip {CODE_CLASS[code]}">{CODE_LABEL[code]}</span>'
+                 f'<div class="v-head">{head_line}</div><div class="v-detail">{detail}</div></td></tr>')
+    return rows
+
+# ---------------------------------------------------------------- pages
+def page_home():
+    cards = ""
+    for s in SYSTEMS:
+        live = "Live" if s["live"] else "Not started"
+        cards += (f'<a class="sys-card" href="/systems/{s["slug"]}/">'
+                  f'<span class="sys-dest">{s["dest"]}</span>'
+                  f'<span class="sys-name">{s["name"]}</span>'
+                  f'<span class="sys-status">{live} · {s["fee"].split("(")[0].strip()}</span>'
+                  f'<span class="sys-go">What you need →</span></a>')
+    changes = ""
+    for date, title, body, src in CHANGES[:4]:
+        changes += (f'<article class="change-item"><p class="change-date">{date}</p>'
+                    f'<h3>{title}</h3><p>{body}</p><p class="src">Source: {src}</p></article>')
+    matrix = {p["slug"]: {s["slug"]: verdict(p, s["slug"]) for s in SYSTEMS} for p in PASSPORTS}
+    data_js = ("<script>window.PASSPORTS=" + json.dumps(
+        [{"name": p["name"], "slug": p["slug"]} for p in PASSPORTS]) +
+        ";window.SYSTEMS=" + json.dumps(
+        [{"name": s["name"], "slug": s["slug"], "dest": s["dest"]} for s in SYSTEMS]) +
+        ";window.MATRIX=" + json.dumps(matrix) + ";window.CODE_LABEL=" + json.dumps(CODE_LABEL) +
+        ";window.CODE_CLASS=" + json.dumps(CODE_CLASS) + ";</script>\n")
+    title = "ETA Atlas — Do I Need an ETA, ESTA or ETIAS? Check Every Travel Authorisation"
+    desc = "Pick your passport and destination: the exact travel authorisation you need — ETIAS, UK ETA, ESTA, eTA, K-ETA — its official fee, and the one official site."
+    body = f"""{header("/")}
+<main>
+<section class="hero">
+  <div class="wrap">
+    <h1>Every travel authorisation. <span class="hl">One check.</span></h1>
+    <p class="lede">Governments keep adding online travel permits — ETIAS, UK ETA, ESTA, K-ETA and more — and copycat sites keep overcharging for them. Pick your passport and where you are going: we show what you actually need, what it officially costs, and the one official address to apply on. Free, and we never take applications.</p>
+  </div>
+</section>
+{AD_TOP}
+<section class="wrap checker" id="checker">
+  <h2>Check your trip</h2>
+  <div class="checker-grid">
+    <label>Your passport
+      <select id="ck-passport"></select></label>
+    <label>Where are you going?
+      <select id="ck-system"></select></label>
+  </div>
+  <div id="ck-result" class="ck-result" aria-live="polite"></div>
+  <p class="muted">Nothing you pick is stored or sent anywhere — the checker runs entirely in your browser.</p>
+</section>
+<section class="wrap">
+  <h2>The nine systems, at a glance</h2>
+  <div class="sys-grid">{cards}</div>
+</section>
+<section class="wrap">
+  <h2>Latest changes</h2>
+  <div class="change-list">{changes}</div>
+  <p><a class="btn" href="/changes/">See every change →</a></p>
+</section>
+<section class="wrap">
+  <h2>How ETA Atlas works</h2>
+  <div class="steps-grid">
+    <div class="step"><span class="step-n">1</span><h3>Check</h3><p>Pick your passport and destination above — or open your passport's page for the full picture across all nine systems.</p></div>
+    <div class="step"><span class="step-n">2</span><h3>Compare the price</h3><p>Every system page shows the official fee. If a site asks for much more, you are looking at a commercial copy, not the government.</p></div>
+    <div class="step"><span class="step-n">3</span><h3>Apply officially</h3><p>We link only to the one official government address for each system. We never take applications ourselves.</p></div>
+  </div>
+</section>
+<section class="wrap">
+  <h2>Common questions</h2>
+  {faq_html(HOME_FAQ)}
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    extra = faq_schema(HOME_FAQ) + web_schema("ETA Atlas", desc, "/") + data_js + \
+        '<script src="/assets/js/checker.js" defer></script>\n'
+    return head(title, desc, "/", extra) + body
+
+def page_systems_index():
+    rows = ""
+    for s in SYSTEMS:
+        rows += (f'<tr><td><a href="/systems/{s["slug"]}/"><strong>{s["name"]}</strong></a></td>'
+                 f'<td>{s["dest"]}</td><td>{s["status"]}</td><td>{s["fee"]}</td><td>{s["validity"]}</td></tr>')
+    title = "All Travel Authorisation Systems — ETIAS, UK ETA, ESTA, eTA, K-ETA | ETA Atlas"
+    desc = "Every travel authorisation in one list: ETIAS, EES, UK ETA, ESTA, Canada eTA, Australia ETA, NZeTA, K-ETA, ETA-IL — status, official fee and validity."
+    body = f"""{header("/systems/")}
+<main>
+<section class="wrap page-head">
+  <h1>All travel authorisation systems</h1>
+  <p class="lede">Nine systems decide whether millions of visa-free travellers can board a plane. Here is each one — what it is, whether it is live, what it officially costs, and how long it lasts. Open any system for the full guide.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>System</th><th>Destination</th><th>Status</th><th>Official fee</th><th>Valid for</th></tr></thead>
+    <tbody>{rows}</tbody>
+  </table></div>
+  <p class="muted">Fees and statuses checked on {CHECKED} against official sources. If a website quotes you a very different price, it is not the government.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, "/systems/", web_schema(title, desc, "/systems/")) + body
+
+def page_system(s):
+    steps = "".join(f"<li>{x}</li>" for x in s["steps"])
+    notes = "".join(f"<li>{x}</li>" for x in s["notes"])
+    others = "".join(
+        f'<a class="mini-card" href="/systems/{o["slug"]}/"><strong>{o["name"]}</strong><span>{o["dest"]}</span></a>'
+        for o in SYSTEMS if o["slug"] != s["slug"])
+    title = f'{s["name"]} — {s["dest"]}: Who Needs It, Official Fee & How to Apply | ETA Atlas'
+    if len(title) > 70: title = f'{s["name"]} ({s["dest"]}) — Fee, Validity & Official Site | ETA Atlas'
+    desc = f'{s["name"]} for {s["dest"]}: {s["status_line"]} Official fee: {s["fee"]}. Valid: {s["validity"]}. Apply only on the official site — checked {CHECKED}.'
+    if len(desc) > 160: desc = desc[:157] + "..."
+    body = f"""{header("/systems/")}
+<main>
+<section class="wrap page-head">
+  <p class="crumb"><a href="/systems/">All systems</a> / {s["name"]}</p>
+  <h1>{s["name"]} — {s["dest"]}</h1>
+  <p class="lede">{s["status_line"]}</p>
+  <div class="official-box">
+    <p><strong>Apply only here:</strong> <a href="{s["official"]}" target="_blank" rel="noopener">{s["official_label"]}</a> — run by {s["operator"]}. Every other address is a commercial copy.</p>
+  </div>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="table-scroll"><table class="data-table facts">
+    <tbody>
+      <tr><th>Status</th><td>{s["status"]}</td></tr>
+      <tr><th>Official fee</th><td>{s["fee"]}</td></tr>
+      <tr><th>Valid for</th><td>{s["validity"]}</td></tr>
+      <tr><th>Stay allowed</th><td>{s["stay"]}</td></tr>
+      <tr><th>Processing</th><td>{s["processing"]}</td></tr>
+      <tr><th>Run by</th><td>{s["operator"]}</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Who needs a {s["name"]}?</h2>
+  <p>{s["who"]}</p>
+  <p>Not sure about your passport? <a href="/passports/">Open your passport's page</a> — it shows your answer for all nine systems at once.</p>
+  <h2>How to apply</h2>
+  <ol class="apply-steps">{steps}</ol>
+  <h2>Good to know</h2>
+  <ul class="notes">{notes}</ul>
+  <h2>Questions about {s["name"]}</h2>
+  {faq_html(s["faq"])}
+  <p class="src">Source: {s["source"]}. Checked on {CHECKED}.</p>
+  <h2>The other systems</h2>
+  <div class="mini-grid">{others}</div>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    extra = faq_schema(s["faq"]) + web_schema(title, desc, f'/systems/{s["slug"]}/')
+    return head(title, desc, f'/systems/{s["slug"]}/', extra) + body
+
+def page_compare():
+    rows = ""
+    for s in SYSTEMS:
+        rows += (f'<tr><td><a href="/systems/{s["slug"]}/"><strong>{s["name"]}</strong></a></td>'
+                 f'<td>{s["dest"]}</td><td>{s["status"]}</td><td>{s["fee"]}</td>'
+                 f'<td>{s["validity"]}</td><td>{s["stay"]}</td>'
+                 f'<td><a href="{s["official"]}" target="_blank" rel="noopener">{s["official_label"]}</a></td></tr>')
+    title = "ETIAS vs UK ETA vs ESTA vs eTA — All Travel Authorisations Compared | ETA Atlas"
+    desc = "Every travel authorisation side by side: ETIAS, UK ETA, ESTA, Canada eTA, Australia ETA, NZeTA, K-ETA, ETA-IL — fees, validity and the official site."
+    body = f"""{header("/compare/")}
+<main>
+<section class="wrap page-head">
+  <h1>All travel authorisations, compared</h1>
+  <p class="lede">The names sound alike and the systems are easy to confuse — that confusion is exactly how copycat sites overcharge. This table is the whole family in one place, at official prices.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>System</th><th>Destination</th><th>Status</th><th>Official fee</th><th>Valid for</th><th>Stay</th><th>Apply at</th></tr></thead>
+    <tbody>{rows}</tbody>
+  </table></div>
+  <h2>The three rules that keep you safe</h2>
+  <ul class="notes">
+    <li><strong>One system, one destination.</strong> An ESTA does not open Europe; a UK ETA does not open the US. A trip can need two or three separate authorisations.</li>
+    <li><strong>The fee is the tell.</strong> If the price is far above the official fee in this table, you are on a commercial copy of the form.</li>
+    <li><strong>None of them is a visa.</strong> If your nationality needs a visa for a destination, an authorisation is never a shortcut around it.</li>
+  </ul>
+  <p class="muted">Checked on {CHECKED} against official sources.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, "/compare/", web_schema(title, desc, "/compare/")) + body
+
+def page_changes():
+    items = ""
+    for date, title_, body_, src in CHANGES:
+        items += (f'<article class="change-item"><p class="change-date">{date}</p>'
+                  f'<h3>{title_}</h3><p>{body_}</p><p class="src">Source: {src}</p></article>')
+    title = "What Changed — Travel Authorisation News, Fees & Delays | ETA Atlas"
+    desc = "A dated log of every travel authorisation change: ETIAS delays, ESTA and UK ETA fee rises, K-ETA extensions and EES milestones — each with its official source."
+    body = f"""{header("/changes/")}
+<main>
+<section class="wrap page-head">
+  <h1>What changed</h1>
+  <p class="lede">Travel authorisations change constantly — fees rise, launches slip, exemptions get extended. This is the dated, sourced log we keep so the rest of the site never goes quietly stale.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="change-list">{items}</div>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, "/changes/", web_schema(title, desc, "/changes/")) + body
+
+def page_official_links():
+    rows = ""
+    for s in SYSTEMS:
+        rows += (f'<tr><td><a href="/systems/{s["slug"]}/"><strong>{s["name"]}</strong></a></td>'
+                 f'<td>{s["dest"]}</td><td><a href="{s["official"]}" target="_blank" rel="noopener">{s["official_label"]}</a></td>'
+                 f'<td>{s["fee"]}</td></tr>')
+    title = "Official Application Sites Only — Avoid ETA & ESTA Scams | ETA Atlas"
+    desc = "The one official address for every travel authorisation — UK ETA, ESTA, eTA, Australia ETA, NZeTA, K-ETA, ETA-IL — and how to spot copycat sites."
+    body = f"""{header("/official-links/")}
+<main>
+<section class="wrap page-head">
+  <h1>Official links — and how to spot a fake</h1>
+  <p class="lede">For every system there is exactly one official place to apply. Everything else is a business copying the form and adding its own charge — sometimes four times the real fee. Bookmark this page and apply only from here.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>System</th><th>Destination</th><th>The only official address</th><th>Official fee</th></tr></thead>
+    <tbody>{rows}</tbody>
+  </table></div>
+  <h2>Five signs you are on a copycat site</h2>
+  <ul class="notes">
+    <li><strong>The price is wrong.</strong> Compare it with the official fee above. ESTA is $40.62, not $160; the UK ETA is £20, not £79.</li>
+    <li><strong>The address is almost right.</strong> Look-alike domains add words like "online", "apply" or "official" around the real name. Government addresses end in .gov, .gov.uk, .gc.ca, .gov.au, .govt.nz, .go.kr, .gov.il — or europa.eu for the EU.</li>
+    <li><strong>It sells urgency.</strong> "Express processing", countdown timers and call-centre upsells do not exist on the real systems.</li>
+    <li><strong>It offers ETIAS today.</strong> ETIAS is not in operation. There is no application to sell, at any price.</li>
+    <li><strong>It came from an ad.</strong> Search ads for these terms are dominated by intermediaries. Type the official address yourself, or start from this page.</li>
+  </ul>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, "/official-links/", web_schema(title, desc, "/official-links/")) + body
+
+def page_passports_index():
+    cards = "".join(
+        f'<a class="mini-card" href="/passports/{p["slug"]}/"><strong>{p["name"]}</strong><span>passport →</span></a>'
+        for p in PASSPORTS)
+    title = "Travel Authorisations by Passport — What Does Your Passport Need? | ETA Atlas"
+    desc = "What 24 passports need for Europe, the UK, the US, Canada, Australia, New Zealand, Korea and Israel — US, UK, German, Australian, Japanese, Indian and more."
+    body = f"""{header("/passports/")}
+<main>
+<section class="wrap page-head">
+  <h1>What does your passport need?</h1>
+  <p class="lede">Every passport page shows the answer for all nine systems at once — what to apply for, what is not needed, and where a full visa is required instead.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="mini-grid">{cards}</div>
+  <p class="muted">Travelling on a different passport? The rules follow the passport you travel on, not where you live. Dual citizens: check the passport you will actually use for each trip.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, "/passports/", web_schema(title, desc, "/passports/")) + body
+
+def page_passport(p):
+    need = [SYS[slug] for slug in [s["slug"] for s in SYSTEMS] if verdict(p, slug)[0] in ("need", "future", "exempt", "conditional")]
+    title = f'{p["name"]} Passport — Which Travel Authorisations Do You Need? | ETA Atlas'
+    desc = f'What a {p["name"]} passport needs for Europe (ETIAS/EES), the UK, the US, Canada, Australia, New Zealand, South Korea and Israel — official fees and links, checked {CHECKED}.'
+    if len(desc) > 160: desc = desc[:157] + "..."
+    body = f"""{header("/passports/")}
+<main>
+<section class="wrap page-head">
+  <p class="crumb"><a href="/passports/">By passport</a> / {p["name"]}</p>
+  <h1>{p["name"]} passport — your nine answers</h1>
+  <p class="lede">Travelling on a {p["name"]} passport, here is what each destination's system means for you — what to apply for before you fly, what happens at the border, and where you need a full visa instead.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="table-scroll"><table class="data-table verdicts">
+    <thead><tr><th>System</th><th>Your answer</th></tr></thead>
+    <tbody>{verdict_rows(p)}</tbody>
+  </table></div>
+  <p class="muted">Checked on {CHECKED} against official sources. Rules follow the passport you travel on and can change — confirm on the official site before booking.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, f'/passports/{p["slug"]}/', web_schema(title, desc, f'/passports/{p["slug"]}/')) + body
+
+def page_faq():
+    title = "Travel Authorisation FAQ — ETIAS, ETA, ESTA Questions Answered | ETA Atlas"
+    desc = "Answers to the questions travellers ask most: Is ETIAS live? What does ESTA cost in 2026? How do I spot a fake application site? Checked 3 December 2026."
+    body = f"""{header("/faq/")}
+<main>
+<section class="wrap page-head">
+  <h1>Frequently asked questions</h1>
+  <p class="lede">The questions travellers ask most about the new authorisation systems — answered in plain words, at official prices.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  {faq_html(FAQ_PAGE)}
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, "/faq/", faq_schema(FAQ_PAGE) + web_schema(title, desc, "/faq/")) + body
+
+def page_about():
+    title = "About ETA Atlas — What This Site Is (and Is Not)"
+    desc = "ETA Atlas is an independent, free guide to travel authorisations. We never take applications or charge fees — we send you to the official government site."
+    body = f"""{header("/about/")}
+<main>
+<section class="wrap page-head">
+  <h1>About ETA Atlas</h1>
+</section>
+<section class="wrap">
+  <p>ETA Atlas exists because travelling got more complicated. In a few years, visa-free trips to Europe, the UK, the US, Canada, Australia, New Zealand, South Korea and Israel each gained an online authorisation — with different names, fees, validity and official websites. Governments publish the facts, but scattered across nine systems and a dozen portals; commercial copycat sites filled the gap by charging travellers several times the official fee for the same form.</p>
+  <p>This site does one job: for your passport and your destination, it tells you <strong>what you need, what it officially costs, and the one official address to apply on</strong> — and it keeps a dated log of every change, because these systems change constantly.</p>
+  <h2>What we are not</h2>
+  <ul class="notes">
+    <li>Not a government website, and not connected to any government.</li>
+    <li>Not an application service. We never take applications, documents or payments.</li>
+    <li>Not immigration advice. For personal cases, use the official site or a licensed adviser.</li>
+  </ul>
+  <h2>How we keep it honest</h2>
+  <ul class="notes">
+    <li>Every fact comes from an official or primary source, named on the page.</li>
+    <li>Every page carries the date it was checked. Fees here are the official fees — never an intermediary's price.</li>
+    <li>The <a href="/changes/">change log</a> records each fee rise, delay and extension with its source, so updates are visible, not silent.</li>
+  </ul>
+  <p>ETA Atlas is part of a small fleet of free tools. It is supported by advertising, which is always labelled.</p>
+</section>
+</main>
+{footer()}
+"""
+    return head(title, desc, "/about/", web_schema(title, desc, "/about/")) + body
+
+def page_privacy():
+    title = "Privacy — ETA Atlas"
+    desc = "ETA Atlas collects no personal data: the checker runs in your browser, there are no accounts and no application forms. Advertising slots are labelled."
+    body = f"""{header("/privacy/")}
+<main>
+<section class="wrap page-head">
+  <h1>Privacy</h1>
+</section>
+<section class="wrap">
+  <h2>The short version</h2>
+  <p>ETA Atlas has no accounts, no forms and no applications. The trip checker runs entirely in your browser — the passport and destination you pick are never stored or sent anywhere.</p>
+  <h2>What we do not collect</h2>
+  <ul class="notes">
+    <li>No names, passport numbers, dates of birth or travel dates — the site never asks for them.</li>
+    <li>No sign-ups, no newsletters, no contact forms.</li>
+  </ul>
+  <h2>Advertising</h2>
+  <p>The site is supported by advertising. Ad slots are labelled "Advertisement" and are served by our advertising partner; that partner may use cookies to measure and personalise ads, as described in its own privacy policy. We never sell — or even hold — personal data.</p>
+  <h2>Links to official sites</h2>
+  <p>When you follow a link to a government site, that site's own privacy policy applies. Always check the address bar: you should be on the official domain listed on our <a href="/official-links/">official links</a> page.</p>
+</section>
+</main>
+{footer()}
+"""
+    return head(title, desc, "/privacy/", web_schema(title, desc, "/privacy/")) + body
+
+def page_404():
+    title = "Page not found — ETA Atlas"
+    desc = "That page does not exist. Check what travel authorisation you need from the ETA Atlas home page."
+    body = f"""{header("")}
+<main>
+<section class="wrap page-head">
+  <h1>That page took a different flight</h1>
+  <p class="lede">The page you asked for does not exist. Start again from the <a href="/">checker</a>, browse <a href="/systems/">all nine systems</a>, or find <a href="/passports/">your passport's page</a>.</p>
+</section>
+</main>
+{footer()}
+"""
+    return head(title, desc, "/404.html") + body
+
+# ---------------------------------------------------------------- main
+def write(path, html):
+    full = os.path.join(ROOT, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as f:
+        f.write(html)
+    return path
+
+def main():
+    urls = []
+    def emit(path, html, url):
+        write(path, html); urls.append(url)
+    emit("index.html", page_home(), "/")
+    emit("systems/index.html", page_systems_index(), "/systems/")
+    for s in SYSTEMS:
+        emit(f'systems/{s["slug"]}/index.html', page_system(s), f'/systems/{s["slug"]}/')
+    emit("compare/index.html", page_compare(), "/compare/")
+    emit("changes/index.html", page_changes(), "/changes/")
+    emit("official-links/index.html", page_official_links(), "/official-links/")
+    emit("passports/index.html", page_passports_index(), "/passports/")
+    for p in PASSPORTS:
+        emit(f'passports/{p["slug"]}/index.html', page_passport(p), f'/passports/{p["slug"]}/')
+    emit("faq/index.html", page_faq(), "/faq/")
+    emit("about/index.html", page_about(), "/about/")
+    emit("privacy/index.html", page_privacy(), "/privacy/")
+    write("404.html", page_404())
+    items = "".join(f'  <url><loc>{BASE}{u}</loc><lastmod>2026-12-03</lastmod></url>\n' for u in urls)
+    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + "</urlset>\n")
+    write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
+    print(f"Built {len(urls)} pages + 404")
+
+if __name__ == "__main__":
+    main()
