@@ -380,6 +380,9 @@ def head(title, desc, path, extra=""):
 <meta name="description" content="{desc}">
 <meta name="robots" content="index, follow">
 <meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
+<meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6F8MPDE6PD"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-6F8MPDE6PD');</script>
 <link rel="canonical" href="{BASE}{path}">
 <meta property="og:site_name" content="ETA Atlas">
 <meta property="og:type" content="website">
@@ -884,6 +887,7 @@ def main():
     items = "".join(f'  <url><loc>{BASE}{u}</loc><lastmod>2026-12-03</lastmod></url>\n' for u in urls)
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
+    write("f1ca0c958e9477edec0d899c29dd07b2.txt", "f1ca0c958e9477edec0d899c29dd07b2\n")
     print(f"Built {len(urls)} pages + 404")
 
 if __name__ == "__main__":
