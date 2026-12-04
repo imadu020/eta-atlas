@@ -10,21 +10,21 @@ import json, os
 
 BASE = "https://eta-atlas.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CHECKED = "3 December 2026"
+CHECKED = "4 December 2026"
 ACCENT = "#FFD500"
 
 LOGO = ('<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">'
         '<path d="M32 6 L58 52 L38 52 L32 40 L26 52 L6 52 Z" fill="#111"/></svg>')
 
 NAV = [("/", "Home"), ("/systems/", "All Systems"), ("/compare/", "Compare"),
-       ("/passports/", "By Passport"), ("/changes/", "What Changed"), ("/official-links/", "Official Links"),
+       ("/passports/", "By Passport"), ("/transit/", "Transit"), ("/changes/", "What Changed"), ("/official-links/", "Official Links"),
        ("/faq/", "FAQ")]
 
 SISTERS = [
     ("Work-Abroad Finder", "W", "#283593", "https://work-abroad-finder.pages.dev/?ref=eta-atlas", "Working holidays open to your passport"),
     ("Descent Atlas", "D", "#008080", "https://citizenship-atlas.pages.dev/?ref=eta-atlas", "Citizenship through a parent or grandparent"),
     ("UAE Status & Fines Hub", "U", "#BF360C", "https://uae-fines-hub.pages.dev/?ref=eta-atlas", "UAE visa status, grace periods and fines in plain words"),
-    ("WebMint", "M", "#25FB8E", "https://mytoolverse.pages.dev/?ref=eta-atlas", "Every free tool and website in one place"),
+    ("WebMint", "M", "#25FB8E", "https://webmintpk.pages.dev/?ref=eta-atlas", "Every free tool and website in one place"),
     ("ScholarPath", "S", "#008000", "https://web.scholarpath.workers.dev/?ref=eta-atlas", "Scholarships for Pakistani students"),
 ]
 
@@ -177,8 +177,9 @@ SYSTEMS = [
              "Complete the free New Zealand Traveller Declaration separately before arrival."],
       notes=["The IVL rose to NZ$100 in October 2024. It is a levy, not part of the NZeTA fee — NZ$117 by app is the complete official total for most visitors.",
              "Transit passengers through Auckland do not pay the IVL.",
+             "Kuwait's visa waiver is suspended from 12 November 2026 to 11 February 2027 — Kuwaiti citizens need a Visitor visa instead of an NZeTA in that window.",
              "Any total well above NZ$117/NZ$123 signals a third-party margin, not a government charge."],
-      source="Immigration New Zealand and NZ Customs schedule of fees, read 3 December 2026",
+      source="Immigration New Zealand and NZ Customs schedule of fees, read 4 December 2026",
       faq=[("How much does an NZeTA really cost?",
             "NZ$17 in the official app or NZ$23 online, plus the NZ$100 visitor levy for most travellers — NZ$117 or NZ$123 in total. That is the whole official price."),
            ("How long is an NZeTA valid?",
@@ -200,7 +201,7 @@ SYSTEMS = [
       notes=["The exemption was extended for one more year on 23 November 2026 — trips through 2027 are covered for the 22 listed countries.",
              "The exemption does not help if your nationality is not on the list — Malaysia, Thailand and the Philippines, for example, still need a K-ETA (or a visa).",
              "The exemption has been extended year by year; do not assume 2028 is covered."],
-      source="Korea Ministry of Justice announcement via korea.net (23 November 2026) and k-eta.go.kr, read 3 December 2026",
+      source="Korea Ministry of Justice announcement via korea.net (23 November 2026) and k-eta.go.kr, read 4 December 2026",
       faq=[("Do Americans need a K-ETA in 2027?",
             "No. The United States is one of the 22 temporarily exempt countries, and on 23 November 2026 Korea extended the exemption to 31 December 2027. Fill in an arrival card instead — or hold a voluntary K-ETA to skip it."),
            ("How much does K-ETA cost?",
@@ -263,6 +264,14 @@ PASSPORTS = [
  dict(name="Mexico", slug="mexico", schengen="free", uk="free", us="visa", ca="partial", au="visa", nz="waiver", kr="keta", il="free"),
  dict(name="Argentina", slug="argentina", schengen="free", uk="free", us="visa", ca="visa", au="visa", nz="waiver", kr="keta", il="free"),
  dict(name="Chile", slug="chile", schengen="free", uk="free", us="vwp", ca="visa", au="visa", nz="waiver", kr="keta", il="free"),
+ dict(name="Norway", slug="norway", schengen="eu", uk="free", us="vwp", ca="eta", au="eta_evisitor", nz="waiver", kr="exempt", il="free"),
+ dict(name="Hong Kong", slug="hong-kong", schengen="free", uk="free", us="visa", ca="eta", au="eta", nz="waiver", kr="exempt", il="free"),
+ dict(name="Taiwan", slug="taiwan", schengen="free", uk="free", us="vwp", ca="eta", au="eta", nz="waiver", kr="exempt", il="free"),
+ dict(name="United Arab Emirates", slug="uae", schengen="free", uk="free", us="visa", ca="visa", au="visa", nz="waiver", kr="keta", il="free"),
+ dict(name="Thailand", slug="thailand", schengen="visa", uk="visa", us="visa", ca="visa", au="visa", nz="visa", kr="keta", il="visa"),
+ dict(name="Philippines", slug="philippines", schengen="visa", uk="visa", us="visa", ca="partial", au="visa", nz="visa", kr="visa", il="free"),
+ dict(name="Indonesia", slug="indonesia", schengen="visa", uk="visa", us="visa", ca="visa", au="visa", nz="visa", kr="visa", il="visa"),
+ dict(name="South Africa", slug="south-africa", schengen="visa", uk="visa", us="visa", ca="visa", au="visa", nz="visa", kr="keta", il="free"),
  dict(name="India", slug="india", schengen="visa", uk="visa", us="visa", ca="visa", au="visa", nz="visa", kr="visa", il="visa"),
  dict(name="Pakistan", slug="pakistan", schengen="visa", uk="visa", us="visa", ca="visa", au="visa", nz="visa", kr="visa", il="visa"),
 ]
@@ -325,6 +334,9 @@ def verdict(p, slug):
 
 # ---------------------------------------------------------------- changes log
 CHANGES = [
+ ("12 November 2026", "New Zealand suspends Kuwait's visa waiver until February 2027",
+  "Kuwaiti citizens temporarily lost visa-waiver travel to New Zealand from 23:59 on 12 November 2026 until 23:59 on 11 February 2027 (NZDT). In that window Kuwaiti visitors need a Visitor visa instead of an NZeTA.",
+  "Immigration New Zealand"),
  ("23 November 2026", "K-ETA exemption extended to 31 December 2027",
   "Korea's Ministry of Justice extended the temporary K-ETA exemption for 22 countries by one more year. Trips through 2027 are covered; 2028 has not been announced.",
   "Korea Ministry of Justice, via korea.net"),
@@ -432,7 +444,7 @@ def footer(smartlink=""):
 <footer class="site-footer">
   <div class="wrap foot-in">
     <p><strong>ETA Atlas</strong> — every travel authorisation, one check. An independent guide, not a government website. We never take applications and never charge for anything: we show you what you need and send you to the official address.</p>
-    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a>{smartlink}</p>
+    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/transit/">Transit</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a>{smartlink}</p>
     <p class="foot-note">Facts checked on {CHECKED}. Entry rules change often — always confirm on the official site before you travel.</p>
   </div>
 </footer>
@@ -662,6 +674,55 @@ def page_compare():
 """
     return head(title, desc, "/compare/", web_schema(title, desc, "/compare/")) + body
 
+TRANSIT_FAQ = [
+ ("Do I need an ESTA just to change planes in the US?",
+  "Yes. The United States has no airside transit: every passenger passes immigration, so Visa Waiver travellers need an approved ESTA even for a one-hour connection, and everyone else needs a visa."),
+ ("Do I need a UK ETA for a layover in London?",
+  "Only if you pass through UK border control — for example to collect bags or change airports. Staying airside on a single ticket does not need an ETA (or a visa), but landside transit does."),
+ ("Does a Canada eTA cover transit?",
+  "Yes — the eTA is for flying to OR through Canada. If your nationality needs a visa instead, a transit visa covers connections of under 48 hours."),
+ ("Can I transit Australia without a visa?",
+  "Some passports can: travellers from listed countries — including Indonesia, the Philippines, Thailand, South Africa, the UAE and Hong Kong — can transit without a visa if they stay airside and leave within 8 hours. Everyone else needs a Transit visa (subclass 771)."),
+ ("Do I need an NZeTA to change planes in Auckland?",
+  "Transit-waiver nationals — including Thailand, the Philippines and Indonesia — need an NZeTA for Auckland transit even though they need a full visitor visa to enter New Zealand. The IVL is not charged for transit."),
+ ("Do I need anything to connect through a Schengen airport?",
+  "Most travellers do not, but nationals of certain countries — India and Pakistan among them — need an airport transit visa (ATV) just to change planes in the Schengen area. Check your nationality before booking a European connection."),
+]
+
+def page_transit():
+    title = "Transit Rules — When a Layover Needs an ETA, ESTA or eTA | ETA Atlas"
+    desc = "Changing planes in the US, UK, Canada, Australia, New Zealand or Europe? When a layover needs an ESTA, ETA, eTA or transit visa — and when it does not."
+    body = f"""{header("/transit/")}
+<main>
+<section class="wrap page-head">
+  <h1>Transit: when a layover needs an authorisation</h1>
+  <p class="lede">You are not visiting — you are just changing planes. Some countries still want an authorisation before you board; others only care if you cross the border. Here is the rule for each hub, from the official sources behind this site.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>Transit hub</th><th>Airside connection (you do not cross the border)</th><th>Landside connection (you cross the border)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>United States</strong></td><td colspan="2">There is no airside transit in the US — everyone enters. Visa Waiver travellers need an <a href="/systems/esta/">ESTA</a>; everyone else needs a US visa.</td></tr>
+      <tr><td><strong>United Kingdom</strong></td><td>No ETA needed if you stay airside.</td><td><a href="/systems/uk-eta/">UK ETA</a> (£20) if you are visa-free; a transit visa if you are not.</td></tr>
+      <tr><td><strong>Canada</strong></td><td colspan="2">The <a href="/systems/canada-eta/">eTA</a> (CA$7) covers flying through Canada; visa-required nationals use a transit visa instead.</td></tr>
+      <tr><td><strong>Australia</strong></td><td>Listed passports (incl. Indonesia, Philippines, Thailand, South Africa, UAE, Hong Kong) can transit without a visa, airside, out within 8 hours; others need a Transit visa (771).</td><td>A visitor visa or an <a href="/systems/australia-eta/">ETA/eVisitor</a> if your passport is eligible.</td></tr>
+      <tr><td><strong>New Zealand</strong></td><td>Visa-waiver and transit-waiver nationals need an <a href="/systems/nzeta/">NZeTA</a> for Auckland transit (no IVL for transit).</td><td>Visitor visa, unless you are visa-waiver.</td></tr>
+      <tr><td><strong>Schengen Europe</strong></td><td>Most nationals connect freely; some — including India and Pakistan — need an airport transit visa (ATV).</td><td>A Schengen visa, or visa-free entry counted by <a href="/systems/ees/">EES</a>.</td></tr>
+      <tr><td><strong>South Korea</strong></td><td>No K-ETA if you stay airside and do not enter Korea.</td><td><a href="/systems/k-eta/">K-ETA</a> rules apply exactly as for a visit.</td></tr>
+      <tr><td><strong>Israel</strong></td><td>No ETA-IL if you stay airside and do not enter Israel.</td><td><a href="/systems/eta-il/">ETA-IL</a> rules apply exactly as for a visit.</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Questions about transit</h2>
+  {faq_html(TRANSIT_FAQ)}
+  <p class="src">Sources: CBP, GOV.UK, IRCC, Australian Department of Home Affairs, Immigration New Zealand and the European Commission — the same official sources as the system pages. Checked on {CHECKED}. Airline rules and airport layouts can change whether a connection is truly airside — confirm with your airline before you fly.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, "/transit/", faq_schema(TRANSIT_FAQ) + web_schema(title, desc, "/transit/")) + body
+
 def page_changes():
     items = ""
     for date, title_, body_, src in CHANGES:
@@ -725,7 +786,7 @@ def page_passports_index():
         f'<a class="mini-card" href="/passports/{p["slug"]}/"><strong>{p["name"]}</strong><span>passport →</span></a>'
         for p in PASSPORTS)
     title = "Travel Authorisations by Passport — What Does Your Passport Need? | ETA Atlas"
-    desc = "What 24 passports need for Europe, the UK, the US, Canada, Australia, New Zealand, Korea and Israel — US, UK, German, Australian, Japanese, Indian and more."
+    desc = "What 32 passports need for Europe, the UK, the US, Canada, Australia, New Zealand, Korea and Israel — US, UK, German, Australian, Japanese, Thai, Filipino, Indian and more."
     body = f"""{header("/passports/")}
 <main>
 <section class="wrap page-head">
@@ -875,6 +936,7 @@ def main():
     for s in SYSTEMS:
         emit(f'systems/{s["slug"]}/index.html', page_system(s), f'/systems/{s["slug"]}/')
     emit("compare/index.html", page_compare(), "/compare/")
+    emit("transit/index.html", page_transit(), "/transit/")
     emit("changes/index.html", page_changes(), "/changes/")
     emit("official-links/index.html", page_official_links(), "/official-links/")
     emit("passports/index.html", page_passports_index(), "/passports/")
@@ -884,7 +946,7 @@ def main():
     emit("about/index.html", page_about(), "/about/")
     emit("privacy/index.html", page_privacy(), "/privacy/")
     write("404.html", page_404())
-    items = "".join(f'  <url><loc>{BASE}{u}</loc><lastmod>2026-12-03</lastmod></url>\n' for u in urls)
+    items = "".join(f'  <url><loc>{BASE}{u}</loc><lastmod>2026-12-04</lastmod></url>\n' for u in urls)
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
     write("f1ca0c958e9477edec0d899c29dd07b2.txt", "f1ca0c958e9477edec0d899c29dd07b2\n")
