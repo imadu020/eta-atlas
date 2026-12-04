@@ -36,7 +36,7 @@
 <header class="site-header">
   <div class="wrap header-in">
     <a class="logo" href="/"><span class="logo-mark"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 L58 52 L38 52 L32 40 L26 52 L6 52 Z" fill="#111"/></svg></span>ETA Atlas</a>
-    <nav class="main-nav" aria-label="Main"><a href="/" aria-current="page">Home</a><a href="/systems/">All Systems</a><a href="/compare/">Compare</a><a href="/passports/">By Passport</a><a href="/transit/">Transit</a><a href="/changes/">What Changed</a><a href="/official-links/">Official Links</a><a href="/faq/">FAQ</a></nav>
+    <nav class="main-nav" aria-label="Main"><a href="/" aria-current="page">Home</a><a href="/systems/">All Systems</a><a href="/tools/">Tools</a><a href="/compare/">Compare</a><a href="/passports/">By Passport</a><a href="/transit/">Transit</a><a href="/changes/">What Changed</a><a href="/official-links/">Official Links</a><a href="/faq/">FAQ</a></nav>
   </div>
 </header>
 
@@ -45,20 +45,41 @@
   <div class="wrap">
     <h1>Every travel authorisation. <span class="hl">One check.</span></h1>
     <p class="lede">Governments keep adding online travel permits — ETIAS, UK ETA, ESTA, K-ETA and more — and copycat sites keep overcharging for them. Pick your passport and where you are going: we show what you actually need, what it officially costs, and the one official address to apply on. Free, and we never take applications.</p>
+    <div class="board" role="table" aria-label="Live status of every travel authorisation system">
+      <div class="board-head"><span>System</span><span>Destination</span><span>Official fee</span><span>Status</span></div>
+      <a class="board-row" href="/systems/etias/"><span class="board-name">ETIAS</span><span class="board-dest">Europe — 30 countries</span><span class="board-fee">€20</span><span class="board-status off">NOT STARTED</span></a><a class="board-row" href="/systems/ees/"><span class="board-name">EES</span><span class="board-dest">Europe — Schengen borders</span><span class="board-fee">Free — there is nothing to pay and nothing to apply for</span><span class="board-status on">LIVE</span></a><a class="board-row" href="/systems/uk-eta/"><span class="board-name">UK ETA</span><span class="board-dest">United Kingdom</span><span class="board-fee">£20</span><span class="board-status on">LIVE · ENFORCED</span></a><a class="board-row" href="/systems/esta/"><span class="board-name">ESTA</span><span class="board-dest">United States</span><span class="board-fee">US$40.62</span><span class="board-status on">LIVE</span></a><a class="board-row" href="/systems/canada-eta/"><span class="board-name">Canada eTA</span><span class="board-dest">Canada</span><span class="board-fee">CA$7</span><span class="board-status on">LIVE</span></a><a class="board-row" href="/systems/australia-eta/"><span class="board-name">Australia ETA</span><span class="board-dest">Australia</span><span class="board-fee">AUD 20 app service charge</span><span class="board-status on">LIVE</span></a><a class="board-row" href="/systems/nzeta/"><span class="board-name">NZeTA</span><span class="board-dest">New Zealand</span><span class="board-fee">NZ$17 in the app or NZ$23 online, plus the NZ$100 IVL for most visitors</span><span class="board-status on">LIVE</span></a><a class="board-row" href="/systems/k-eta/"><span class="board-name">K-ETA</span><span class="board-dest">South Korea</span><span class="board-fee">₩10,000</span><span class="board-status on">LIVE · 22 EXEMPT</span></a><a class="board-row" href="/systems/eta-il/"><span class="board-name">ETA-IL</span><span class="board-dest">Israel</span><span class="board-fee">₪25</span><span class="board-status on">LIVE</span></a>
+    </div>
+    <p class="board-note">The departure board, kept honest: statuses and fees checked on 4 December 2026 against official sources. Full log on <a href="/changes/">What changed</a>.</p>
   </div>
 </section>
+<div class="alert-strip">
+  <div class="wrap alert-in">
+    <span class="alert-tag">SCAM ALERT</span>
+    <p><strong>ETIAS is not live — there is nothing to apply for and nothing to pay.</strong> Any site selling an “ETIAS application” today is a scam. Found a site you are unsure about? <a href="/tools/scam-checker/">Test its address in our free scam checker →</a></p>
+  </div>
+</div>
 <div class="ad-slot wrap" data-slot="page-top"></div>
 
 <section class="wrap checker" id="checker">
-  <h2>Check your trip</h2>
-  <div class="checker-grid">
-    <label>Your passport
-      <select id="ck-passport"></select></label>
-    <label>Where are you going?
-      <select id="ck-system"></select></label>
+  <div class="checker-panel">
+    <h2>Check your trip</h2>
+    <div class="checker-grid">
+      <label>Your passport
+        <select id="ck-passport"></select></label>
+      <label>Where are you going?
+        <select id="ck-system"></select></label>
+    </div>
+    <div id="ck-result" class="ck-result" aria-live="polite"></div>
+    <p class="checker-note">Nothing you pick is stored or sent anywhere — the checker runs entirely in your browser.</p>
   </div>
-  <div id="ck-result" class="ck-result" aria-live="polite"></div>
-  <p class="muted">Nothing you pick is stored or sent anywhere — the checker runs entirely in your browser.</p>
+</section>
+<section class="wrap">
+  <h2 class="band-title">Free traveller tools</h2>
+  <div class="tools-grid">
+    <a class="tool-card" href="/tools/schengen-calculator/"><span class="tool-kicker">Europe · 90/180</span><span class="tool-name">Schengen Day Calculator</span><span class="tool-desc">Add your past trips and a planned trip — get your days used, days left, and your last legal day, counted the EES way.</span><span class="tool-go">Count my days →</span></a>
+    <a class="tool-card" href="/tools/scam-checker/"><span class="tool-kicker">Stay safe</span><span class="tool-name">Scam-Site Checker</span><span class="tool-desc">Paste any “ETA / ESTA / ETIAS” website address and get a verdict in seconds — plus a price check against the official fee.</span><span class="tool-go">Test a site →</span></a>
+    <a class="tool-card" href="/tools/passport-check/"><span class="tool-kicker">Before you book</span><span class="tool-name">Passport Dates Checker</span><span class="tool-desc">Schengen's 3-month + 10-year rule, New Zealand's 3 months, the 6-month rules — your passport dates tested against your destination.</span><span class="tool-go">Check my passport →</span></a>
+  </div>
 </section>
 <section class="wrap">
   <h2>The nine systems, at a glance</h2>
@@ -66,7 +87,7 @@
 </section>
 <section class="wrap">
   <h2>Latest changes</h2>
-  <div class="change-list"><article class="change-item"><p class="change-date">12 November 2026</p><h3>New Zealand suspends Kuwait's visa waiver until February 2027</h3><p>Kuwaiti citizens temporarily lost visa-waiver travel to New Zealand from 23:59 on 12 November 2026 until 23:59 on 11 February 2027 (NZDT). In that window Kuwaiti visitors need a Visitor visa instead of an NZeTA.</p><p class="src">Source: Immigration New Zealand</p></article><article class="change-item"><p class="change-date">23 November 2026</p><h3>K-ETA exemption extended to 31 December 2027</h3><p>Korea's Ministry of Justice extended the temporary K-ETA exemption for 22 countries by one more year. Trips through 2027 are covered; 2028 has not been announced.</p><p class="src">Source: Korea Ministry of Justice, via korea.net</p></article><article class="change-item"><p class="change-date">16 October 2026</p><h3>ESTA fee adjusted to US$40.62</h3><p>The yearly inflation adjustment set the ESTA total at $40.62 for approved applications ($10.62 if refused). The base fee rose from $21 to $40 on 30 September 2025.</p><p class="src">Source: US CBP / Federal Register fee notices</p></article><article class="change-item"><p class="change-date">July 2026</p><h3>EU quietly removes the ETIAS launch window</h3><p>The official ETIAS portal dropped its 'last quarter of 2026' launch wording and now says only that the system is not in operation. No new date has been set; the EU promises several months of notice.</p><p class="src">Source: European Commission — official ETIAS portal</p></article></div>
+  <div class="change-list"><article class="change-item"><p class="change-date">12 November 2026</p><h3>New Zealand suspends Kuwait's visa waiver until February 2027</h3><p>Kuwaiti citizens temporarily lost visa-waiver travel to New Zealand from 23:59 on 12 November 2026 until 23:59 on 11 February 2027 (NZDT). In that window Kuwaiti visitors need a Visitor visa instead of an NZeTA.</p><p class="src">Source: Immigration New Zealand</p></article><article class="change-item"><p class="change-date">23 November 2026</p><h3>K-ETA exemption extended to 31 December 2027</h3><p>Korea's Ministry of Justice extended the temporary K-ETA exemption for 22 countries by one more year. Trips through 2027 are covered; 2028 has not been announced.</p><p class="src">Source: Korea Ministry of Justice, via korea.net</p></article><article class="change-item"><p class="change-date">16 October 2026</p><h3>ESTA fee adjusted to US$40.62</h3><p>The yearly inflation adjustment set the ESTA total at $40.62 for approved applications ($10.62 if refused). The base fee rose from $21 to $40 on 30 September 2025.</p><p class="src">Source: US CBP / Federal Register fee notices</p></article><article class="change-item"><p class="change-date">6 September 2026</p><h3>EES peak-time suspension option expires</h3><p>The temporary option in Regulation (EU) 2025/1534 that let busy border posts partially suspend EES biometric checks for up to six hours at a time expired on 6 September 2026. Fingerprint and photo checks now apply in full at every Schengen external border, with no peak-time switch-off.</p><p class="src">Source: European Commission — Regulation (EU) 2025/1534</p></article></div>
   <p><a class="btn" href="/changes/">See every change →</a></p>
 </section>
 <section class="wrap">
@@ -92,10 +113,11 @@
 <footer class="site-footer">
   <div class="wrap foot-in">
     <p><strong>ETA Atlas</strong> — every travel authorisation, one check. An independent guide, not a government website. We never take applications and never charge for anything: we show you what you need and send you to the official address.</p>
-    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/transit/">Transit</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="https://araplhn.org/4/7284245c19e395cca6f992e8cccc9f44" target="_blank" rel="sponsored noopener">Sponsored</a></p>
+    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/tools/">Tools</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/transit/">Transit</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="https://araplhn.org/4/7284245c19e395cca6f992e8cccc9f44" target="_blank" rel="sponsored noopener">Sponsored</a></p>
     <p class="foot-note">Facts checked on 4 December 2026. Entry rules change often — always confirm on the official site before you travel.</p>
   </div>
 </footer>
+<a class="sticky-cta" href="/#checker">Check your trip →</a>
 <script src="/assets/js/ads.js" defer></script>
 </body>
 </html>

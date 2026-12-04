@@ -16,7 +16,7 @@ ACCENT = "#FFD500"
 LOGO = ('<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">'
         '<path d="M32 6 L58 52 L38 52 L32 40 L26 52 L6 52 Z" fill="#111"/></svg>')
 
-NAV = [("/", "Home"), ("/systems/", "All Systems"), ("/compare/", "Compare"),
+NAV = [("/", "Home"), ("/systems/", "All Systems"), ("/tools/", "Tools"), ("/compare/", "Compare"),
        ("/passports/", "By Passport"), ("/transit/", "Transit"), ("/changes/", "What Changed"), ("/official-links/", "Official Links"),
        ("/faq/", "FAQ")]
 
@@ -343,6 +343,9 @@ CHANGES = [
  ("16 October 2026", "ESTA fee adjusted to US$40.62",
   "The yearly inflation adjustment set the ESTA total at $40.62 for approved applications ($10.62 if refused). The base fee rose from $21 to $40 on 30 September 2025.",
   "US CBP / Federal Register fee notices"),
+ ("6 September 2026", "EES peak-time suspension option expires",
+  "The temporary option in Regulation (EU) 2025/1534 that let busy border posts partially suspend EES biometric checks for up to six hours at a time expired on 6 September 2026. Fingerprint and photo checks now apply in full at every Schengen external border, with no peak-time switch-off.",
+  "European Commission — Regulation (EU) 2025/1534"),
  ("July 2026", "EU quietly removes the ETIAS launch window",
   "The official ETIAS portal dropped its 'last quarter of 2026' launch wording and now says only that the system is not in operation. No new date has been set; the EU promises several months of notice.",
   "European Commission — official ETIAS portal"),
@@ -444,10 +447,11 @@ def footer(smartlink=' · <a href="https://araplhn.org/4/7284245c19e395cca6f992e
 <footer class="site-footer">
   <div class="wrap foot-in">
     <p><strong>ETA Atlas</strong> — every travel authorisation, one check. An independent guide, not a government website. We never take applications and never charge for anything: we show you what you need and send you to the official address.</p>
-    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/transit/">Transit</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a>{smartlink}</p>
+    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/tools/">Tools</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/transit/">Transit</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a>{smartlink}</p>
     <p class="foot-note">Facts checked on {CHECKED}. Entry rules change often — always confirm on the official site before you travel.</p>
   </div>
 </footer>
+<a class="sticky-cta" href="/#checker">Check your trip →</a>
 <script src="/assets/js/ads.js" defer></script>
 </body>
 </html>
@@ -502,6 +506,16 @@ def page_home():
     for date, title, body, src in CHANGES[:4]:
         changes += (f'<article class="change-item"><p class="change-date">{date}</p>'
                     f'<h3>{title}</h3><p>{body}</p><p class="src">Source: {src}</p></article>')
+    board_short = {"etias": "NOT STARTED", "uk-eta": "LIVE · ENFORCED", "k-eta": "LIVE · 22 EXEMPT"}
+    board = ""
+    for s in SYSTEMS:
+        st = board_short.get(s["slug"], "LIVE" if s["live"] else "NOT STARTED")
+        cls = "on" if s["live"] else "off"
+        board += (f'<a class="board-row" href="/systems/{s["slug"]}/">'
+                  f'<span class="board-name">{s["name"]}</span>'
+                  f'<span class="board-dest">{s["dest"]}</span>'
+                  f'<span class="board-fee">{s["fee"].split("(")[0].strip()}</span>'
+                  f'<span class="board-status {cls}">{st}</span></a>')
     matrix = {p["slug"]: {s["slug"]: verdict(p, s["slug"]) for s in SYSTEMS} for p in PASSPORTS}
     data_js = ("<script>window.PASSPORTS=" + json.dumps(
         [{"name": p["name"], "slug": p["slug"]} for p in PASSPORTS]) +
@@ -517,19 +531,40 @@ def page_home():
   <div class="wrap">
     <h1>Every travel authorisation. <span class="hl">One check.</span></h1>
     <p class="lede">Governments keep adding online travel permits — ETIAS, UK ETA, ESTA, K-ETA and more — and copycat sites keep overcharging for them. Pick your passport and where you are going: we show what you actually need, what it officially costs, and the one official address to apply on. Free, and we never take applications.</p>
+    <div class="board" role="table" aria-label="Live status of every travel authorisation system">
+      <div class="board-head"><span>System</span><span>Destination</span><span>Official fee</span><span>Status</span></div>
+      {board}
+    </div>
+    <p class="board-note">The departure board, kept honest: statuses and fees checked on {CHECKED} against official sources. Full log on <a href="/changes/">What changed</a>.</p>
   </div>
 </section>
+<div class="alert-strip">
+  <div class="wrap alert-in">
+    <span class="alert-tag">SCAM ALERT</span>
+    <p><strong>ETIAS is not live — there is nothing to apply for and nothing to pay.</strong> Any site selling an “ETIAS application” today is a scam. Found a site you are unsure about? <a href="/tools/scam-checker/">Test its address in our free scam checker →</a></p>
+  </div>
+</div>
 {AD_TOP}
 <section class="wrap checker" id="checker">
-  <h2>Check your trip</h2>
-  <div class="checker-grid">
-    <label>Your passport
-      <select id="ck-passport"></select></label>
-    <label>Where are you going?
-      <select id="ck-system"></select></label>
+  <div class="checker-panel">
+    <h2>Check your trip</h2>
+    <div class="checker-grid">
+      <label>Your passport
+        <select id="ck-passport"></select></label>
+      <label>Where are you going?
+        <select id="ck-system"></select></label>
+    </div>
+    <div id="ck-result" class="ck-result" aria-live="polite"></div>
+    <p class="checker-note">Nothing you pick is stored or sent anywhere — the checker runs entirely in your browser.</p>
   </div>
-  <div id="ck-result" class="ck-result" aria-live="polite"></div>
-  <p class="muted">Nothing you pick is stored or sent anywhere — the checker runs entirely in your browser.</p>
+</section>
+<section class="wrap">
+  <h2 class="band-title">Free traveller tools</h2>
+  <div class="tools-grid">
+    <a class="tool-card" href="/tools/schengen-calculator/"><span class="tool-kicker">Europe · 90/180</span><span class="tool-name">Schengen Day Calculator</span><span class="tool-desc">Add your past trips and a planned trip — get your days used, days left, and your last legal day, counted the EES way.</span><span class="tool-go">Count my days →</span></a>
+    <a class="tool-card" href="/tools/scam-checker/"><span class="tool-kicker">Stay safe</span><span class="tool-name">Scam-Site Checker</span><span class="tool-desc">Paste any “ETA / ESTA / ETIAS” website address and get a verdict in seconds — plus a price check against the official fee.</span><span class="tool-go">Test a site →</span></a>
+    <a class="tool-card" href="/tools/passport-check/"><span class="tool-kicker">Before you book</span><span class="tool-name">Passport Dates Checker</span><span class="tool-desc">Schengen's 3-month + 10-year rule, New Zealand's 3 months, the 6-month rules — your passport dates tested against your destination.</span><span class="tool-go">Check my passport →</span></a>
+  </div>
 </section>
 <section class="wrap">
   <h2>The nine systems, at a glance</h2>
@@ -786,7 +821,7 @@ def page_passports_index():
         f'<a class="mini-card" href="/passports/{p["slug"]}/"><strong>{p["name"]}</strong><span>passport →</span></a>'
         for p in PASSPORTS)
     title = "Travel Authorisations by Passport — What Does Your Passport Need? | ETA Atlas"
-    desc = "What 32 passports need for Europe, the UK, the US, Canada, Australia, New Zealand, Korea and Israel — US, UK, German, Australian, Japanese, Thai, Filipino, Indian and more."
+    desc = "What 32 passports need for Europe, the UK, the US, Canada, Australia, New Zealand, Korea and Israel — US, UK, German, Australian, Japanese, Indian and more."
     body = f"""{header("/passports/")}
 <main>
 <section class="wrap page-head">
@@ -905,6 +940,186 @@ def page_privacy():
 """
     return head(title, desc, "/privacy/", web_schema(title, desc, "/privacy/")) + body
 
+TOOLS_JS = '<script src="/assets/js/tools.js" defer></script>\n'
+
+SCHENGEN_FAQ = [
+ ("How does the 90/180 rule actually work?",
+  "On any day you are in the Schengen area, count back 180 days including that day and add up every day you were present. The total must never pass 90. It is a rolling window, not a fixed six months — leaving does not reset it; a past day only stops counting once it is more than 180 days behind the day you check."),
+ ("Do my entry and exit days count?",
+  "Yes. Under the Schengen Borders Code (Regulation (EU) 2016/399, Article 6), the entry date is your first day of stay and the exit date is your last — a Friday-to-Monday trip uses 4 days, however late you land or early you leave."),
+ ("Does the calculator cover all Schengen countries together?",
+  "Yes. The 90 days are one allowance shared across all 29 Schengen countries, not 90 per country. Days in Ireland and Cyprus do not count — they are not in Schengen."),
+ ("What if I have a residence permit or long-stay visa?",
+  "Days spent in Schengen under a residence permit or a long-stay (type D) visa are not counted by the 90/180 rule — do not enter those trips here. This calculator covers short stays only."),
+ ("Is this calculator official?",
+  "No — ETA Atlas is an independent guide, and this tool applies the same rule and counting method as the European Commission's own short-stay calculator. The border authority's count is the one that decides; since April 2026 the EES records every entry and exit and counts automatically."),
+]
+
+SCAM_FAQ = [
+ ("How can I tell if an ETA or ESTA website is official?",
+  "Compare the address, letter by letter, with the official one: esta.cbp.dhs.gov for ESTA, gov.uk for the UK ETA, canada.ca for Canada's eTA, travel-europe.europa.eu for ETIAS, k-eta.go.kr for K-ETA, israel-entry.piba.gov.il for ETA-IL, nzeta.immigration.govt.nz for NZeTA. Then compare the price with the official fee. A wrong address or a higher price means it is not the government."),
+ ("Are intermediary sites illegal?",
+  "Not always — some are registered businesses that submit the same form for a large service fee. But many imitate government branding, and some simply collect passport and card data. GOV.UK warns travellers to avoid sites that imitate government services, and no intermediary can get you a faster decision."),
+ ("A site is selling ETIAS applications now. Is it real?",
+  "No. ETIAS is not in operation and no launch date has been set; the EU will announce the date several months in advance. There is no application to sell today, at any price."),
+ ("I already paid a copycat site. What should I do?",
+  "Contact your bank promptly and explain the charge; keep screenshots and emails. Check whether an application was actually submitted by verifying your status on the official site. If you shared passport scans or passwords, change the passwords and watch for identity misuse."),
+ ("Why do scam sites rank above the official site?",
+  "Search ads. In a November 2026 scan of UK ETA searches, every advertisement shown was from a private site, with prices up to £173 for the £20 ETA. Type the official address yourself instead of clicking ads."),
+]
+
+PASSPORT_FAQ = [
+ ("What is the Schengen 10-year rule?",
+  "Schengen requires your passport to have been issued within the 10 years before the day you enter — separately from its expiry date. Passports issued with added months (older UK passports, for example) can be more than 10 years old while still 'in date', and Schengen refuses them at entry."),
+ ("What is the 6-month rule?",
+  "Many countries require your passport to stay valid for at least 6 months beyond your travel dates. Among the destinations on this site, South Korea and Israel apply 6-month guidance; New Zealand asks for 3 months beyond departure; the UK, US (for Six-Month Club passports), Canada and Australia ask only that it covers your stay."),
+ ("My passport passes here. Can the airline still refuse me?",
+  "Yes — airlines are fined for carrying passengers a country refuses, so some apply stricter checks than the destination's own rule. Treat a pass here as 'meets the destination's published rule', and renew early if you are anywhere near a limit."),
+ ("Does this checker store my dates?",
+  "No. It runs entirely in your browser; your passport and travel dates are never stored or sent anywhere."),
+]
+
+def page_tools_index():
+    title = "Free Traveller Tools — Schengen Calculator, Scam Checker, Passport Dates | ETA Atlas"
+    desc = "Three free tools that run in your browser: the Schengen 90/180 day calculator, a paste-a-URL scam-site checker with price check, and a passport dates checker."
+    body = f"""{header("/tools/")}
+<main>
+<section class="wrap page-head">
+  <h1>Free traveller tools</h1>
+  <p class="lede">The three checks travellers ask us for most — now as tools, not articles. Each one runs entirely in your browser: nothing you enter is stored or sent anywhere.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="tools-grid">
+    <a class="tool-card" href="/tools/schengen-calculator/"><span class="tool-kicker">Europe · 90/180</span><span class="tool-name">Schengen Day Calculator</span><span class="tool-desc">Add your past trips and a planned trip — get your days used, days left, and your last legal day, counted the EES way.</span><span class="tool-go">Count my days →</span></a>
+    <a class="tool-card" href="/tools/scam-checker/"><span class="tool-kicker">Stay safe</span><span class="tool-name">Scam-Site Checker</span><span class="tool-desc">Paste any “ETA / ESTA / ETIAS” website address and get a verdict in seconds — plus a price check against the official fee.</span><span class="tool-go">Test a site →</span></a>
+    <a class="tool-card" href="/tools/passport-check/"><span class="tool-kicker">Before you book</span><span class="tool-name">Passport Dates Checker</span><span class="tool-desc">Schengen's 3-month + 10-year rule, New Zealand's 3 months, the 6-month rules — your passport dates tested against your destination.</span><span class="tool-go">Check my passport →</span></a>
+  </div>
+  <h2>Why these three?</h2>
+  <ul class="notes">
+    <li><strong>Days:</strong> since April 2026 the EES counts your Schengen days automatically — an overstay is detected, not debated. Counting them yourself first is the only defence.</li>
+    <li><strong>Scams:</strong> copycat sites charge up to 8 times the official fee, and sell an ETIAS that does not exist yet. A 10-second address check beats a £150 lesson.</li>
+    <li><strong>Dates:</strong> a passport can be “in date” and still be refused — Schengen's 10-year issue rule catches travellers every week.</li>
+  </ul>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, "/tools/", web_schema(title, desc, "/tools/")) + body
+
+def page_tool_schengen():
+    title = "Schengen 90/180 Day Calculator — Count Your Days in Europe | ETA Atlas"
+    desc = "Free Schengen calculator: enter past trips and a planned trip to see days used, days left and your last legal day under the 90/180 rule — the way EES counts."
+    body = f"""{header("/tools/")}
+<main>
+<section class="wrap page-head">
+  <p class="crumb"><a href="/tools/">Tools</a> / Schengen calculator</p>
+  <h1>Schengen 90/180 day calculator</h1>
+  <p class="lede">Non-EU visitors may spend at most <strong>90 days in any 180-day period</strong> across all 29 Schengen countries together. Add your recent trips and the trip you are planning — the calculator counts exactly the way the rule (and now the <a href="/systems/ees/">EES</a>) counts: entry day and exit day both included, window rolling back 180 days from every day of the stay.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="tool-panel">
+    <h2>Your past Schengen trips (last 180 days)</h2>
+    <div id="sg-rows"></div>
+    <p><button type="button" class="btn btn-light" id="sg-add">+ Add another trip</button></p>
+    <h2>Your planned trip</h2>
+    <div class="tool-grid-2">
+      <label>Planned entry date <input type="date" id="sg-entry"></label>
+      <label>Planned exit date <span class="muted">(optional — leave empty to be told how long you can stay)</span> <input type="date" id="sg-exit"></label>
+    </div>
+    <div id="sg-result" aria-live="polite"></div>
+    <p class="muted">Do not enter trips made on a residence permit or long-stay (type D) visa — those days are outside the 90/180 rule. Days in Ireland and Cyprus do not count. Runs in your browser; nothing is stored or sent.</p>
+  </div>
+  <h2>Questions about the 90/180 rule</h2>
+  {faq_html(SCHENGEN_FAQ)}
+  <p class="src">Sources: Schengen Borders Code, Regulation (EU) 2016/399, Article 6, and the European Commission's short-stay calculator manual (home-affairs.ec.europa.eu). Checked on {CHECKED}. This tool is a guide — the border authority's count decides.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, "/tools/schengen-calculator/", faq_schema(SCHENGEN_FAQ) + web_schema(title, desc, "/tools/schengen-calculator/") + TOOLS_JS) + body
+
+def page_tool_scam():
+    options = "".join(f'<option value="{v}">{l}</option>' for v, l in [
+        ("uk-eta", "UK ETA — official £20"), ("esta", "US ESTA — official US$40.62"),
+        ("canada-eta", "Canada eTA — official CA$7"), ("australia-eta", "Australia ETA — official AUD 20"),
+        ("nzeta", "NZeTA — official NZ$117 by app (most visitors)"), ("k-eta", "K-ETA — official ₩10,000"),
+        ("eta-il", "ETA-IL — official ₪25"), ("etias", "ETIAS — NOT OPEN (any price is a scam)")])
+    title = "Is This ETA / ESTA Site a Scam? Free Website Checker | ETA Atlas"
+    desc = "Paste any ETA, ESTA, ETIAS or eTA website address for an instant verdict against the nine official government addresses — plus a check of the price you were quoted."
+    body = f"""{header("/tools/")}
+<main>
+<section class="wrap page-head">
+  <p class="crumb"><a href="/tools/">Tools</a> / Scam checker</p>
+  <h1>Is this application site a scam?</h1>
+  <p class="lede">Copycat sites imitate the official forms and charge up to eight times the real fee — and right now they are selling an ETIAS that does not exist. Paste the address of the site you are looking at. We test it against the nine official government addresses and the tricks copycats use. The check runs in your browser; the address is never sent to us.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="tool-panel">
+    <h2>1 · Test the website address</h2>
+    <div class="scam-row">
+      <input type="text" id="sc-url" inputmode="url" placeholder="Paste the site's address — e.g. the page asking you to pay" aria-label="Website address to test">
+      <button type="button" class="btn" id="sc-check">Test this site</button>
+    </div>
+    <div id="sc-result" aria-live="polite"></div>
+    <h2>2 · Test the price</h2>
+    <div class="tool-grid-2">
+      <label>Which authorisation? <select id="sc-price-system">{options}</select></label>
+      <label>What price were you quoted? (just the number) <input type="number" id="sc-price-amt" min="0" step="any" placeholder="e.g. 149"></label>
+    </div>
+    <p><button type="button" class="btn" id="sc-price-check">Check this price</button></p>
+    <div id="sc-price-result" aria-live="polite"></div>
+  </div>
+  <h2>Questions about scam sites</h2>
+  {faq_html(SCAM_FAQ)}
+  <p class="src">Sources: the official addresses and fees published on this site's <a href="/official-links/">official links</a> page; GOV.UK's warning on imitating websites; a November 2026 scan of UK ETA search ads and permit sites by OCODATA. Checked on {CHECKED}.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, "/tools/scam-checker/", faq_schema(SCAM_FAQ) + web_schema(title, desc, "/tools/scam-checker/") + TOOLS_JS) + body
+
+def page_tool_passport():
+    options = "".join(f'<option value="{v}">{l}</option>' for v, l in [
+        ("schengen", "Europe — Schengen area (29 countries)"), ("uk", "United Kingdom"),
+        ("us", "United States"), ("canada", "Canada"), ("australia", "Australia"),
+        ("nz", "New Zealand"), ("korea", "South Korea"), ("israel", "Israel")])
+    title = "Passport Validity Checker — Will Your Passport Be Accepted? | ETA Atlas"
+    desc = "Free passport dates checker: Schengen's 3-month + 10-year rule, New Zealand's 3 months, the 6-month rules, and stay-only rules for the UK, US, Canada and Australia."
+    body = f"""{header("/tools/")}
+<main>
+<section class="wrap page-head">
+  <p class="crumb"><a href="/tools/">Tools</a> / Passport dates</p>
+  <h1>Passport dates checker</h1>
+  <p class="lede">An unexpired passport can still be refused: Schengen wants it valid 3 months beyond your departure <em>and</em> issued within the last 10 years; other destinations want 6 months, 3 months, or simply cover for your stay. Enter the dates printed in your passport and your trip — we apply your destination's actual rule. Everything runs in your browser.</p>
+</section>
+{AD_TOP}
+<section class="wrap">
+  <div class="tool-panel">
+    <div class="tool-grid-2">
+      <label>Where are you going? <select id="pp-dest">{options}</select></label>
+      <label>Passport issue date <span class="muted">(photo page — needed for the Schengen 10-year rule)</span> <input type="date" id="pp-issued"></label>
+      <label>Passport expiry date <span class="muted">(photo page)</span> <input type="date" id="pp-expiry"></label>
+      <label>You arrive on <input type="date" id="pp-arr"></label>
+      <label>You leave on <input type="date" id="pp-dep"></label>
+    </div>
+    <div id="pp-result" aria-live="polite"></div>
+  </div>
+  <h2>Questions about passport validity</h2>
+  {faq_html(PASSPORT_FAQ)}
+  <p class="src">Sources: Schengen Borders Code, Regulation (EU) 2016/399, Article 6 and Your Europe; Immigration New Zealand; GOV.UK; US CBP; IRCC; Australian Department of Home Affairs; Korea Immigration Service and Israel PIBA guidance. Checked on {CHECKED}. General information, not immigration advice — confirm on the official site before you book.</p>
+</section>
+{AD_BOT}
+</main>
+{footer()}
+"""
+    return head(title, desc, "/tools/passport-check/", faq_schema(PASSPORT_FAQ) + web_schema(title, desc, "/tools/passport-check/") + TOOLS_JS) + body
+
 def page_404():
     title = "Page not found — ETA Atlas"
     desc = "That page does not exist. Check what travel authorisation you need from the ETA Atlas home page."
@@ -935,6 +1150,10 @@ def main():
     emit("systems/index.html", page_systems_index(), "/systems/")
     for s in SYSTEMS:
         emit(f'systems/{s["slug"]}/index.html', page_system(s), f'/systems/{s["slug"]}/')
+    emit("tools/index.html", page_tools_index(), "/tools/")
+    emit("tools/schengen-calculator/index.html", page_tool_schengen(), "/tools/schengen-calculator/")
+    emit("tools/scam-checker/index.html", page_tool_scam(), "/tools/scam-checker/")
+    emit("tools/passport-check/index.html", page_tool_passport(), "/tools/passport-check/")
     emit("compare/index.html", page_compare(), "/compare/")
     emit("transit/index.html", page_transit(), "/transit/")
     emit("changes/index.html", page_changes(), "/changes/")
