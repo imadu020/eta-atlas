@@ -442,12 +442,82 @@ def sisters():
 </section>
 """
 
+# ---------------------------------------------------------------- fleet directory
+# "All our websites" — the complete live fleet (FLEET_DIRECTORY_SPEC, 5 Dec 2026).
+# This site is excluded from its own directory (matched on BASE); WebMint, the
+# hub, is always the last entry. Sits ALONGSIDE the Related sites section above.
+DIRECTORY = [
+    ("Study & Scholarships", [
+        ("ScholarPath", "https://web.scholarpath.workers.dev", "Scholarships for Pakistani students"),
+        ("Scholarship Deadline Wire", "https://scholarship-deadline-wire.pages.dev", "Verified scholarship deadlines, dated"),
+        ("Meritwala", "https://meritwala.pages.dev", "MDCAT merit calculator"),
+        ("GradeHisab", "https://gradehisab.pages.dev", "GPA &amp; CGPA calculator"),
+        ("Typing Test Hub", "https://typingtesthub.pages.dev", "Typing speed test &amp; courses"),
+    ]),
+    ("Travel & Visas", [
+        ("ETA Atlas", "https://eta-atlas.pages.dev", "ETA, ESTA &amp; ETIAS checker"),
+        ("Arrival Atlas", "https://arrival-atlas.pages.dev", "Digital arrival forms guide"),
+        ("Travel Rules Wire", "https://travel-rules-wire.pages.dev", "Travel rules, dated changes"),
+        ("Descent Atlas", "https://citizenship-atlas.pages.dev", "Citizenship by descent checker"),
+        ("Work-Abroad Finder", "https://work-abroad-finder.pages.dev", "Work abroad by passport &amp; age"),
+        ("UAE Fines Hub", "https://uae-fines-hub.pages.dev", "UAE fines &amp; overstay costs"),
+        ("Gulf Settlement Wire", "https://gulf-settlement-wire.pages.dev", "Gulf gratuity &amp; settlement rights"),
+    ]),
+    ("Creator Tools", [
+        ("CreatorFlow", "https://creatorsflow-ai.pages.dev", "Free tools for YouTubers"),
+        ("SubtitleFlow", "https://subtitleflow-ai.pages.dev", "Subtitle tools &amp; converters"),
+        ("Creator Money Wire", "https://creator-money-wire.pages.dev", "YouTube pay &amp; policy news"),
+        ("YT Earnings", "https://yt-earnings.pages.dev", "YouTube money calculator"),
+        ("PriceMyDeal", "https://pricemydeal.pages.dev", "Brand-deal price calculator"),
+    ]),
+    ("Money & Pakistan Tools", [
+        ("PakCalc", "https://pakcalc.pages.dev", "Pakistan income tax calculator"),
+        ("BijliHisab", "https://bijlihisab.pages.dev", "Electricity bill calculator"),
+        ("PhoneHisab", "https://phonehisab.pages.dev", "Mobile PTA tax calculator"),
+    ]),
+    ("Everyday Tools", [
+        ("Data File Workbench", "https://datafileworkbench.pages.dev", "Convert &amp; clean data files"),
+        ("PDF Tools Hub", "https://pdftoolshub.pages.dev", "PDF tools in your browser"),
+        ("Image Tools Hub", "https://imagetoolshub-38j.pages.dev", "Image tools in your browser"),
+        ("Text Tools Hub", "https://texttoolshub.pages.dev", "Word counter &amp; text tools"),
+        ("DraftMint", "https://draftmint.pages.dev", "Writing tools &amp; word finder"),
+        ("Datemint", "https://datemint.pages.dev", "Age &amp; date calculators"),
+        ("Qraftly", "https://qraftly.pages.dev", "QR code maker"),
+        ("PehchanPhoto", "https://pehchanphoto.pages.dev", "ID photo maker"),
+    ]),
+    ("Fun & Entertainment", [
+        ("Playpocket", "https://playpocket.pages.dev", "200 free browser games"),
+        ("Dreamland", "https://dreamlandhd.pages.dev", "Free legal movies &amp; anime"),
+        ("Dreamland Audio", "https://dreamland-audio.pages.dev", "Free audiobooks read aloud"),
+        ("AniMint", "https://animint.pages.dev", "Anime charts, seasons &amp; manga"),
+        ("Anime Watch-Order Wire", "https://anime-watch-order-wire.pages.dev", "Anime watch orders &amp; filler skips"),
+        ("Whirlpop", "https://whirlpop.pages.dev", "Spin wheel &amp; name picker"),
+    ]),
+    ("Hub", [
+        ("WebMint", "https://webmintpk.pages.dev", "All our sites in one hub"),
+    ]),
+]
+
+def directory():
+    groups = ""
+    for gname, entries in DIRECTORY:
+        items = "".join(
+            f'<li><a href="{u}">{n}</a> <span>{label}</span></li>'
+            for n, u, label in entries if u != BASE)
+        if items:
+            groups += f'<div class="dir-group"><h3>{gname}</h3><ul>{items}</ul></div>'
+    return f"""<section class="directory wrap" id="all-our-websites" aria-label="All our websites">
+  <h2>All our websites</h2>
+  <div class="dir-grid">{groups}</div>
+</section>
+"""
+
 def footer(smartlink=' · <a href="https://araplhn.org/4/7284245c19e395cca6f992e8cccc9f44" target="_blank" rel="sponsored noopener">Sponsored</a>'):
     return f"""{sisters()}
 <footer class="site-footer">
   <div class="wrap foot-in">
     <p><strong>ETA Atlas</strong> — every travel authorisation, one check. An independent guide, not a government website. We never take applications and never charge for anything: we show you what you need and send you to the official address.</p>
-    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/tools/">Tools</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/transit/">Transit</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a>{smartlink}</p>
+    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/tools/">Tools</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/transit/">Transit</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a>{smartlink}</p>
     <p class="foot-note">Facts checked on {CHECKED}. Entry rules change often — always confirm on the official site before you travel.</p>
   </div>
 </footer>
@@ -588,6 +658,7 @@ def page_home():
   {faq_html(HOME_FAQ)}
 </section>
 {AD_BOT}
+{directory()}
 </main>
 {footer()}
 """
