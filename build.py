@@ -559,6 +559,12 @@ def web_schema(name, desc, path):
             "isPartOf": {"@type": "WebSite", "name": "ETA Atlas", "url": BASE + "/"}}
     return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
 
+def crumbs_schema(items):
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n,
+                                 "item": BASE + u} for i, (n, u) in enumerate(items)]}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
+
 CODE_CLASS = {"need": "chip-need", "future": "chip-future", "none": "chip-none",
               "visa": "chip-visa", "border": "chip-border", "exempt": "chip-none",
               "conditional": "chip-future", "special": "chip-future"}
@@ -705,7 +711,7 @@ def page_systems_index():
 </main>
 {footer()}
 """
-    return head(title, desc, "/systems/", web_schema(title, desc, "/systems/")) + body
+    return head(title, desc, "/systems/", web_schema(title, desc, "/systems/") + crumbs_schema([("Home", "/"), ("All Systems", "/systems/")])) + body
 
 def page_system(s):
     steps = "".join(f"<li>{x}</li>" for x in s["steps"])
@@ -756,7 +762,7 @@ def page_system(s):
 </main>
 {footer()}
 """
-    extra = faq_schema(s["faq"]) + web_schema(title, desc, f'/systems/{s["slug"]}/')
+    extra = faq_schema(s["faq"]) + web_schema(title, desc, f'/systems/{s["slug"]}/') + crumbs_schema([("Home", "/"), ("All Systems", "/systems/"), (s["name"], f'/systems/{s["slug"]}/')])
     return head(title, desc, f'/systems/{s["slug"]}/', extra) + body
 
 def page_compare():
@@ -792,7 +798,7 @@ def page_compare():
 </main>
 {footer()}
 """
-    return head(title, desc, "/compare/", web_schema(title, desc, "/compare/")) + body
+    return head(title, desc, "/compare/", web_schema(title, desc, "/compare/") + crumbs_schema([("Home", "/"), ("Compare", "/compare/")])) + body
 
 TRANSIT_FAQ = [
  ("Do I need an ESTA just to change planes in the US?",
@@ -841,7 +847,7 @@ def page_transit():
 </main>
 {footer()}
 """
-    return head(title, desc, "/transit/", faq_schema(TRANSIT_FAQ) + web_schema(title, desc, "/transit/")) + body
+    return head(title, desc, "/transit/", faq_schema(TRANSIT_FAQ) + web_schema(title, desc, "/transit/") + crumbs_schema([("Home", "/"), ("Transit", "/transit/")])) + body
 
 def page_changes():
     items = ""
@@ -864,7 +870,7 @@ def page_changes():
 </main>
 {footer()}
 """
-    return head(title, desc, "/changes/", web_schema(title, desc, "/changes/")) + body
+    return head(title, desc, "/changes/", web_schema(title, desc, "/changes/") + crumbs_schema([("Home", "/"), ("What changed", "/changes/")])) + body
 
 def page_official_links():
     rows = ""
@@ -899,7 +905,7 @@ def page_official_links():
 </main>
 {footer()}
 """
-    return head(title, desc, "/official-links/", web_schema(title, desc, "/official-links/")) + body
+    return head(title, desc, "/official-links/", web_schema(title, desc, "/official-links/") + crumbs_schema([("Home", "/"), ("Official links", "/official-links/")])) + body
 
 def page_passports_index():
     cards = "".join(
@@ -922,7 +928,7 @@ def page_passports_index():
 </main>
 {footer()}
 """
-    return head(title, desc, "/passports/", web_schema(title, desc, "/passports/")) + body
+    return head(title, desc, "/passports/", web_schema(title, desc, "/passports/") + crumbs_schema([("Home", "/"), ("By passport", "/passports/")])) + body
 
 def page_passport(p):
     need = [SYS[slug] for slug in [s["slug"] for s in SYSTEMS] if verdict(p, slug)[0] in ("need", "future", "exempt", "conditional")]
@@ -948,7 +954,7 @@ def page_passport(p):
 </main>
 {footer()}
 """
-    return head(title, desc, f'/passports/{p["slug"]}/', web_schema(title, desc, f'/passports/{p["slug"]}/')) + body
+    return head(title, desc, f'/passports/{p["slug"]}/', web_schema(title, desc, f'/passports/{p["slug"]}/') + crumbs_schema([("Home", "/"), ("By passport", "/passports/"), (p["name"], f'/passports/{p["slug"]}/')])) + body
 
 def page_faq():
     title = "Travel Authorisation FAQ — ETIAS, ETA, ESTA Questions Answered | ETA Atlas"
@@ -967,7 +973,7 @@ def page_faq():
 </main>
 {footer()}
 """
-    return head(title, desc, "/faq/", faq_schema(FAQ_PAGE) + web_schema(title, desc, "/faq/")) + body
+    return head(title, desc, "/faq/", faq_schema(FAQ_PAGE) + web_schema(title, desc, "/faq/") + crumbs_schema([("Home", "/"), ("FAQ", "/faq/")])) + body
 
 def page_about():
     title = "About ETA Atlas — What This Site Is (and Is Not)"
@@ -997,7 +1003,7 @@ def page_about():
 </main>
 {footer()}
 """
-    return head(title, desc, "/about/", web_schema(title, desc, "/about/")) + body
+    return head(title, desc, "/about/", web_schema(title, desc, "/about/") + crumbs_schema([("Home", "/"), ("About", "/about/")])) + body
 
 def page_privacy():
     title = "Privacy — ETA Atlas"
@@ -1023,7 +1029,7 @@ def page_privacy():
 </main>
 {footer()}
 """
-    return head(title, desc, "/privacy/", web_schema(title, desc, "/privacy/")) + body
+    return head(title, desc, "/privacy/", web_schema(title, desc, "/privacy/") + crumbs_schema([("Home", "/"), ("Privacy", "/privacy/")])) + body
 
 TOOLS_JS = '<script src="/assets/js/tools.js" defer></script>\n'
 
@@ -1091,7 +1097,7 @@ def page_tools_index():
 </main>
 {footer()}
 """
-    return head(title, desc, "/tools/", web_schema(title, desc, "/tools/")) + body
+    return head(title, desc, "/tools/", web_schema(title, desc, "/tools/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/")])) + body
 
 def page_tool_schengen():
     title = "Schengen 90/180 Day Calculator — Count Your Days in Europe | ETA Atlas"
@@ -1125,7 +1131,7 @@ def page_tool_schengen():
 </main>
 {footer()}
 """
-    return head(title, desc, "/tools/schengen-calculator/", faq_schema(SCHENGEN_FAQ) + web_schema(title, desc, "/tools/schengen-calculator/") + TOOLS_JS) + body
+    return head(title, desc, "/tools/schengen-calculator/", faq_schema(SCHENGEN_FAQ) + web_schema(title, desc, "/tools/schengen-calculator/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("Schengen Day Calculator", "/tools/schengen-calculator/")]) + TOOLS_JS) + body
 
 def page_tool_scam():
     options = "".join(f'<option value="{v}">{l}</option>' for v, l in [
@@ -1167,7 +1173,7 @@ def page_tool_scam():
 </main>
 {footer()}
 """
-    return head(title, desc, "/tools/scam-checker/", faq_schema(SCAM_FAQ) + web_schema(title, desc, "/tools/scam-checker/") + TOOLS_JS) + body
+    return head(title, desc, "/tools/scam-checker/", faq_schema(SCAM_FAQ) + web_schema(title, desc, "/tools/scam-checker/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("Scam-Site Checker", "/tools/scam-checker/")]) + TOOLS_JS) + body
 
 def page_tool_passport():
     options = "".join(f'<option value="{v}">{l}</option>' for v, l in [
@@ -1203,7 +1209,7 @@ def page_tool_passport():
 </main>
 {footer()}
 """
-    return head(title, desc, "/tools/passport-check/", faq_schema(PASSPORT_FAQ) + web_schema(title, desc, "/tools/passport-check/") + TOOLS_JS) + body
+    return head(title, desc, "/tools/passport-check/", faq_schema(PASSPORT_FAQ) + web_schema(title, desc, "/tools/passport-check/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/"), ("Passport Dates Checker", "/tools/passport-check/")]) + TOOLS_JS) + body
 
 def page_404():
     title = "Page not found — ETA Atlas"
