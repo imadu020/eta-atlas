@@ -387,7 +387,7 @@ FAQ_PAGE = HOME_FAQ + [
 ]
 
 # ---------------------------------------------------------------- templates
-def head(title, desc, path, extra=""):
+def head(title, desc, path, extra="", robots="index, follow"):
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -395,7 +395,7 @@ def head(title, desc, path, extra=""):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="{robots}">
 <meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-6F8MPDE6PD"></script>
@@ -1217,7 +1217,7 @@ def page_404():
 </main>
 {footer()}
 """
-    return head(title, desc, "/404.html") + body
+    return head(title, desc, "/404.html", robots="noindex, follow") + body
 
 # ---------------------------------------------------------------- main
 def write(path, html):
