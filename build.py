@@ -673,6 +673,7 @@ def page_home():
   <div class="change-list">{changes}</div>
   <p><a class="btn" href="/changes/">See every change →</a></p>
 </section>
+{AD_BOT}
 <section class="wrap">
   <h2>How ETA Atlas works</h2>
   <div class="steps-grid">
@@ -685,7 +686,6 @@ def page_home():
   <h2>Common questions</h2>
   {faq_html(HOME_FAQ)}
 </section>
-{AD_BOT}
 {directory()}
 </main>
 {footer()}
@@ -757,6 +757,7 @@ def page_system(s):
   <h2>Who needs a {s["name"]}?</h2>
   <p>{s["who"]}</p>
   <p>Not sure about your passport? <a href="/passports/">Open your passport's page</a> — it shows your answer for all nine systems at once.</p>
+{AD_BOT}
   <h2>How to apply</h2>
   <ol class="apply-steps">{steps}</ol>
   <h2>Good to know</h2>
@@ -767,7 +768,6 @@ def page_system(s):
   <h2>The other systems</h2>
   <div class="mini-grid">{others}</div>
 </section>
-{AD_BOT}
 </main>
 {footer()}
 """
@@ -958,8 +958,8 @@ def page_passport(p):
     <tbody>{verdict_rows(p)}</tbody>
   </table></div>
   <p class="muted">Checked on {CHECKED} against official sources. Rules follow the passport you travel on and can change — confirm on the official site before booking.</p>
-</section>
 {AD_BOT}
+</section>
 </main>
 {footer()}
 """
@@ -992,6 +992,7 @@ def page_about():
 <section class="wrap page-head">
   <h1>About ETA Atlas</h1>
 </section>
+{AD_TOP}
 <section class="wrap">
   <p>ETA Atlas exists because travelling got more complicated. In a few years, visa-free trips to Europe, the UK, the US, Canada, Australia, New Zealand, South Korea and Israel each gained an online authorisation — with different names, fees, validity and official websites. Governments publish the facts, but scattered across nine systems and a dozen portals; commercial copycat sites filled the gap by charging travellers several times the official fee for the same form.</p>
   <p>This site does one job: for your passport and your destination, it tells you <strong>what you need, what it officially costs, and the one official address to apply on</strong> — and it keeps a dated log of every change, because these systems change constantly.</p>
@@ -1009,6 +1010,7 @@ def page_about():
   </ul>
   <p>ETA Atlas is part of a small fleet of free tools. It is supported by advertising, which is always labelled.</p>
 </section>
+{AD_BOT}
 </main>
 {footer()}
 """
@@ -1022,6 +1024,7 @@ def page_privacy():
 <section class="wrap page-head">
   <h1>Privacy</h1>
 </section>
+{AD_TOP}
 <section class="wrap">
   <h2>The short version</h2>
   <p>ETA Atlas has no accounts, no forms and no applications. The trip checker runs entirely in your browser — the passport and destination you pick are never sent anywhere. The only thing ever stored is a route you choose to save under “My routes” on the homepage: it is kept in your own browser (localStorage) on your own device, it never reaches us, and you can remove a route or clear all saved routes at any time from the same panel.</p>
@@ -1035,6 +1038,7 @@ def page_privacy():
   <h2>Links to official sites</h2>
   <p>When you follow a link to a government site, that site's own privacy policy applies. Always check the address bar: you should be on the official domain listed on our <a href="/official-links/">official links</a> page.</p>
 </section>
+{AD_BOT}
 </main>
 {footer()}
 """
@@ -1132,11 +1136,11 @@ def page_tool_schengen():
     <div id="sg-result" aria-live="polite"></div>
     <p class="muted">Do not enter trips made on a residence permit or long-stay (type D) visa — those days are outside the 90/180 rule. Days in Ireland and Cyprus do not count. Runs in your browser; nothing is stored or sent.</p>
   </div>
+{AD_BOT}
   <h2>Questions about the 90/180 rule</h2>
   {faq_html(SCHENGEN_FAQ)}
   <p class="src">Sources: Schengen Borders Code, Regulation (EU) 2016/399, Article 6, and the European Commission's short-stay calculator manual (home-affairs.ec.europa.eu). Checked on {CHECKED}. This tool is a guide — the border authority's count decides.</p>
 </section>
-{AD_BOT}
 </main>
 {footer()}
 """
@@ -1174,11 +1178,11 @@ def page_tool_scam():
     <p><button type="button" class="btn" id="sc-price-check">Check this price</button></p>
     <div id="sc-price-result" aria-live="polite"></div>
   </div>
+{AD_BOT}
   <h2>Questions about scam sites</h2>
   {faq_html(SCAM_FAQ)}
   <p class="src">Sources: the official addresses and fees published on this site's <a href="/official-links/">official links</a> page; GOV.UK's warning on imitating websites; a November 2026 scan of UK ETA search ads and permit sites by OCODATA. Checked on {CHECKED}.</p>
 </section>
-{AD_BOT}
 </main>
 {footer()}
 """
@@ -1210,11 +1214,11 @@ def page_tool_passport():
     </div>
     <div id="pp-result" aria-live="polite"></div>
   </div>
+{AD_BOT}
   <h2>Questions about passport validity</h2>
   {faq_html(PASSPORT_FAQ)}
   <p class="src">Sources: Schengen Borders Code, Regulation (EU) 2016/399, Article 6 and Your Europe; Immigration New Zealand; GOV.UK; US CBP; IRCC; Australian Department of Home Affairs; Korea Immigration Service and Israel PIBA guidance. Checked on {CHECKED}. General information, not immigration advice — confirm on the official site before you book.</p>
 </section>
-{AD_BOT}
 </main>
 {footer()}
 """
