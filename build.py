@@ -415,7 +415,7 @@ def head(title, desc, path, extra="", robots="index, follow"):
 <link rel="apple-touch-icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 {extra}</head>
 """
@@ -521,6 +521,7 @@ def directory():
         if items:
             groups += f'<div class="dir-group"><h3>{gname}</h3><ul>{items}</ul></div>'
     return f"""<section class="directory wrap" id="all-our-websites" aria-label="All our websites">
+  <p class="eyebrow">The fleet</p>
   <h2>All our websites</h2>
   <div class="dir-grid">{groups}</div>
 </section>
@@ -619,11 +620,19 @@ def page_home():
 <main>
 <section class="hero">
   <div class="wrap">
+    <p class="eyebrow eyebrow-on-dark">ETA · ESTA · ETIAS · eTA</p>
     <h1>Find out exactly what you need to fly — <span class="hl">one free check.</span></h1>
     <p class="lede">Governments keep adding online travel permits — ETIAS, UK ETA, ESTA, K-ETA and more — and copycat sites keep overcharging for them. Pick your passport and where you are going below: we show what you actually need, what it officially costs, and the one official address to apply on. One check covers 32 passports and 9 systems — 288 passport-and-destination answers. Free, no sign-up, and we never take applications.</p>
     <p class="honesty-note"><strong>Information, not an official source.</strong> ETA Atlas is an independent guide — always confirm on the official site before you apply or book.</p>
+    <div class="proof-row" aria-label="What ETA Atlas covers">
+      <div class="stat"><span class="stat-n">9</span><span class="stat-l">authorisation systems</span></div>
+      <div class="stat"><span class="stat-n">32</span><span class="stat-l">passports covered</span></div>
+      <div class="stat"><span class="stat-n">288</span><span class="stat-l">passport-and-destination answers</span></div>
+      <div class="stat"><span class="stat-n">4 Dec 2026</span><span class="stat-l">fees &amp; statuses last checked</span></div>
+    </div>
 <section class="checker" id="checker">
   <div class="checker-panel">
+    <p class="eyebrow">The checker</p>
     <h2>Check your trip — free and instant</h2>
     <div class="checker-grid">
       <label>Your passport
@@ -665,11 +674,6 @@ def page_home():
     <p class="checker-note">The checker runs entirely in your browser. Your picks are not stored or sent anywhere unless you choose to save a route — and then only on this device.</p>
   </div>
 </section>
-    <div class="board" role="table" aria-label="Live status of every travel authorisation system">
-      <div class="board-head"><span>System</span><span>Destination</span><span>Official fee</span><span>Status</span></div>
-      {board}
-    </div>
-    <p class="board-note">The departure board, kept honest: statuses and fees checked on {CHECKED} against official sources. Full log on <a href="/changes/">What changed</a>.</p>
   </div>
 </section>
 <div class="alert-strip">
@@ -679,35 +683,70 @@ def page_home():
   </div>
 </div>
 {AD_TOP}
-<section class="wrap">
+<section class="band band-white">
+  <div class="wrap">
+    <p class="eyebrow">Live status</p>
+    <h2>The departure board</h2>
+    <div class="board" role="table" aria-label="Live status of every travel authorisation system">
+      <div class="board-head"><span>System</span><span>Destination</span><span>Official fee</span><span>Status</span></div>
+      {board}
+    </div>
+    <p class="board-note">The departure board, kept honest: statuses and fees checked on {CHECKED} against official sources. Full log on <a href="/changes/">What changed</a>.</p>
+  </div>
+</section>
+<section class="band band-tint">
+  <div class="wrap">
+  <p class="eyebrow">Plan the trip</p>
   <h2 class="band-title">Free traveller tools</h2>
   <div class="tools-grid">
     <a class="tool-card" href="/tools/schengen-calculator/"><span class="tool-kicker">Europe · 90/180</span><span class="tool-name">Schengen Day Calculator</span><span class="tool-desc">Add your past trips and a planned trip — get your days used, days left, and your last legal day, counted the EES way.</span><span class="tool-go">Count my days →</span></a>
     <a class="tool-card" href="/tools/scam-checker/"><span class="tool-kicker">Stay safe</span><span class="tool-name">Scam-Site Checker</span><span class="tool-desc">Paste any “ETA / ESTA / ETIAS” website address and get a verdict in seconds — plus a price check against the official fee.</span><span class="tool-go">Test a site →</span></a>
     <a class="tool-card" href="/tools/passport-check/"><span class="tool-kicker">Before you book</span><span class="tool-name">Passport Dates Checker</span><span class="tool-desc">Schengen's 3-month + 10-year rule, New Zealand's 3 months, the 6-month rules — your passport dates tested against your destination.</span><span class="tool-go">Check my passport →</span></a>
   </div>
+  </div>
 </section>
-<section class="wrap">
+<section class="band band-white">
+  <div class="wrap">
+  <p class="eyebrow">At a glance</p>
   <h2>The nine systems, at a glance</h2>
   <div class="sys-grid">{cards}</div>
+  </div>
 </section>
-<section class="wrap">
+<section class="band band-tint">
+  <div class="wrap">
+  <p class="eyebrow">Stay current</p>
   <h2>Latest changes</h2>
   <div class="change-list">{changes}</div>
   <p><a class="btn" href="/changes/">See every change →</a></p>
+  </div>
 </section>
 {AD_BOT}
-<section class="wrap">
+<section class="band band-white">
+  <div class="wrap">
+  <p class="eyebrow">The method</p>
   <h2>How ETA Atlas works</h2>
   <div class="steps-grid">
     <div class="step"><span class="step-n">1</span><h3>Check</h3><p>Pick your passport and destination above — or open your passport's page for the full picture across all nine systems.</p></div>
     <div class="step"><span class="step-n">2</span><h3>Compare the price</h3><p>Every system page shows the official fee. If a site asks for much more, you are looking at a commercial copy, not the government.</p></div>
     <div class="step"><span class="step-n">3</span><h3>Apply officially</h3><p>We link only to the one official government address for each system. We never take applications ourselves.</p></div>
   </div>
+  </div>
 </section>
-<section class="wrap">
+<section class="band band-tint">
+  <div class="wrap">
+  <p class="eyebrow">Good to know</p>
   <h2>Common questions</h2>
   {faq_html(HOME_FAQ)}
+  </div>
+</section>
+<section class="band band-ink closing">
+  <div class="wrap">
+    <p class="eyebrow eyebrow-on-dark">ETA Atlas</p>
+    <h2>Know what you need before you fly.</h2>
+    <p class="closing-lede">Find out exactly what you need to fly — one free check across nine systems and 32 passports, at official fees.</p>
+    <p><a class="btn btn-on-dark" href="/#checker">Check your trip →</a></p>
+    <p class="closing-note">Independent guide, not a government website. We never take applications and never charge for anything — we show you what you need and send you to the one official government address. Always confirm on the official site before you travel: start from <a href="/official-links/" style="color:#FFD500">our official links page</a>.</p>
+  </div>
 </section>
 {directory()}
 </main>
