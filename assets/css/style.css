@@ -187,6 +187,10 @@ p{margin:.5em 0}
 .route-meta{color:var(--muted);font-size:.88rem}
 .route-btn{padding:6px 12px;font-size:.9rem;cursor:pointer;font:inherit;font-weight:700}
 #my-routes-clear{cursor:pointer;font:inherit}
+.group-check{margin-top:20px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:14px 16px}
+.group-check h3{margin:.1em 0 .3em;font-size:1.1rem}
+.group-table{min-width:0}
+.apply-by{font-size:1rem}
 
 /* ---- Fleet directory: "All our websites" (homepage section, 5 Dec 2026) ---- */
 .directory{margin-top:44px;border-top:3px solid var(--accent);padding-top:20px}

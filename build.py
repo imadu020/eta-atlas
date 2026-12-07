@@ -630,8 +630,31 @@ def page_home():
         <select id="ck-passport"></select></label>
       <label>Where are you going?
         <select id="ck-system"></select></label>
+      <label>Travel date (optional — for your apply-by date)
+        <input type="date" id="ck-date"></label>
     </div>
     <div id="ck-result" class="ck-result" aria-live="polite"></div>
+    <div class="group-check" id="group-check">
+      <h3>Group check — up to 4 travellers, one destination</h3>
+      <p class="honesty-note"><strong>Information, not an official source.</strong> ETA Atlas is an independent guide — always confirm on the official site before you apply or book.</p>
+      <p>Travelling together on different passports? Pick each traveller's passport and the one destination — every row of the grid is the same checker verdict that traveller would get above.</p>
+      <div class="checker-grid">
+        <label>Traveller 1 passport
+          <select id="gp-1"></select></label>
+        <label>Traveller 2 passport
+          <select id="gp-2"></select></label>
+        <label>Traveller 3 passport (optional)
+          <select id="gp-3"></select></label>
+        <label>Traveller 4 passport (optional)
+          <select id="gp-4"></select></label>
+        <label>Where is the group going?
+          <select id="g-system"></select></label>
+      </div>
+      <p><button type="button" class="btn" id="g-check">Check the group</button>
+      <button type="button" class="btn btn-light" id="g-save" style="display:none">Save group to My routes</button></p>
+      <p class="my-routes-note">A saved group lives only in this browser, on this device — it is never sent to us or anyone else.</p>
+      <div id="g-result" class="ck-result" aria-live="polite"></div>
+    </div>
     <div class="my-routes" id="my-routes">
       <h3>My routes</h3>
       <p class="my-routes-note">Save a checked route here and re-check it in one click before your next trip. Saved routes live only in this browser, on this device — they are never sent to us or anyone else, and you can remove them at any time.</p>
@@ -692,6 +715,7 @@ def page_home():
 """
     extra = faq_schema(HOME_FAQ) + web_schema("ETA Atlas", desc, "/") + data_js + \
         '<script src="/assets/js/my-routes.js" defer></script>\n' \
+        '<script src="/assets/js/apply-by.js" defer></script>\n' \
         '<script src="/assets/js/checker.js" defer></script>\n'
     return head(title, desc, "/", extra) + body
 
@@ -1027,7 +1051,7 @@ def page_privacy():
 {AD_TOP}
 <section class="wrap">
   <h2>The short version</h2>
-  <p>ETA Atlas has no accounts, no forms and no applications. The trip checker runs entirely in your browser — the passport and destination you pick are never sent anywhere. The only thing ever stored is a route you choose to save under “My routes” on the homepage: it is kept in your own browser (localStorage) on your own device, it never reaches us, and you can remove a route or clear all saved routes at any time from the same panel.</p>
+  <p>ETA Atlas has no accounts, no forms and no applications. The trip checker runs entirely in your browser — the passport and destination you pick are never sent anywhere. The only thing ever stored is a route — or a group check — you choose to save under “My routes” on the homepage: it is kept in your own browser (localStorage) on your own device, it never reaches us, and you can remove a route or clear all saved routes at any time from the same panel. A travel date typed into the checker is used only in your browser to work out an apply-by date and a calendar file; it is never stored or sent anywhere.</p>
   <h2>What we do not collect</h2>
   <ul class="notes">
     <li>No names, passport numbers, dates of birth or travel dates — the site never asks for them.</li>
