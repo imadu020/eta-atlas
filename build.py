@@ -14,7 +14,10 @@ CHECKED = "4 December 2026"
 ACCENT = "#FFD500"
 
 LOGO = ('<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">'
-        '<path d="M32 6 L58 52 L38 52 L32 40 L26 52 L6 52 Z" fill="#111"/></svg>')
+        '<path d="M18 46 C18 30 46 34 46 18" fill="none" stroke="#111" stroke-width="7.5" stroke-linecap="round"/>'
+        '<circle cx="18" cy="46" r="6.5" fill="#111"/>'
+        '<circle cx="46" cy="18" r="8.5" fill="#111"/>'
+        '<circle cx="46" cy="18" r="3.4" fill="#FFD500"/></svg>')
 
 NAV = [("/", "Home"), ("/systems/", "All Systems"), ("/tools/", "Tools"), ("/compare/", "Compare"),
        ("/passports/", "By Passport"), ("/transit/", "Transit"), ("/changes/", "What Changed"), ("/official-links/", "Official Links"),
@@ -412,7 +415,10 @@ def head(title, desc, path, extra="", robots="index, follow"):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{ACCENT}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="apple-touch-icon" href="/favicon.svg">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
