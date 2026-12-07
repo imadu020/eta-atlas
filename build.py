@@ -619,8 +619,29 @@ def page_home():
 <main>
 <section class="hero">
   <div class="wrap">
-    <h1>Every travel authorisation. <span class="hl">One check.</span></h1>
-    <p class="lede">Governments keep adding online travel permits — ETIAS, UK ETA, ESTA, K-ETA and more — and copycat sites keep overcharging for them. Pick your passport and where you are going: we show what you actually need, what it officially costs, and the one official address to apply on. Free, and we never take applications.</p>
+    <h1>Find out exactly what you need to fly — <span class="hl">one free check.</span></h1>
+    <p class="lede">Governments keep adding online travel permits — ETIAS, UK ETA, ESTA, K-ETA and more — and copycat sites keep overcharging for them. Pick your passport and where you are going below: we show what you actually need, what it officially costs, and the one official address to apply on. One check covers 32 passports and 9 systems — 288 passport-and-destination answers. Free, no sign-up, and we never take applications.</p>
+    <p class="honesty-note"><strong>Information, not an official source.</strong> ETA Atlas is an independent guide — always confirm on the official site before you apply or book.</p>
+<section class="checker" id="checker">
+  <div class="checker-panel">
+    <h2>Check your trip — free and instant</h2>
+    <div class="checker-grid">
+      <label>Your passport
+        <select id="ck-passport"></select></label>
+      <label>Where are you going?
+        <select id="ck-system"></select></label>
+    </div>
+    <div id="ck-result" class="ck-result" aria-live="polite"></div>
+    <div class="my-routes" id="my-routes">
+      <h3>My routes</h3>
+      <p class="my-routes-note">Save a checked route here and re-check it in one click before your next trip. Saved routes live only in this browser, on this device — they are never sent to us or anyone else, and you can remove them at any time.</p>
+      <p class="my-routes-empty" id="my-routes-empty">No saved routes yet. Check a trip above and tap “Save to My routes”.</p>
+      <ul class="route-list" id="my-routes-list"></ul>
+      <p><button type="button" class="btn btn-light" id="my-routes-clear" style="display:none">Clear all saved routes</button></p>
+    </div>
+    <p class="checker-note">The checker runs entirely in your browser. Your picks are not stored or sent anywhere unless you choose to save a route — and then only on this device.</p>
+  </div>
+</section>
     <div class="board" role="table" aria-label="Live status of every travel authorisation system">
       <div class="board-head"><span>System</span><span>Destination</span><span>Official fee</span><span>Status</span></div>
       {board}
@@ -635,19 +656,6 @@ def page_home():
   </div>
 </div>
 {AD_TOP}
-<section class="wrap checker" id="checker">
-  <div class="checker-panel">
-    <h2>Check your trip</h2>
-    <div class="checker-grid">
-      <label>Your passport
-        <select id="ck-passport"></select></label>
-      <label>Where are you going?
-        <select id="ck-system"></select></label>
-    </div>
-    <div id="ck-result" class="ck-result" aria-live="polite"></div>
-    <p class="checker-note">Nothing you pick is stored or sent anywhere — the checker runs entirely in your browser.</p>
-  </div>
-</section>
 <section class="wrap">
   <h2 class="band-title">Free traveller tools</h2>
   <div class="tools-grid">
@@ -683,6 +691,7 @@ def page_home():
 {footer()}
 """
     extra = faq_schema(HOME_FAQ) + web_schema("ETA Atlas", desc, "/") + data_js + \
+        '<script src="/assets/js/my-routes.js" defer></script>\n' \
         '<script src="/assets/js/checker.js" defer></script>\n'
     return head(title, desc, "/", extra) + body
 
@@ -1015,7 +1024,7 @@ def page_privacy():
 </section>
 <section class="wrap">
   <h2>The short version</h2>
-  <p>ETA Atlas has no accounts, no forms and no applications. The trip checker runs entirely in your browser — the passport and destination you pick are never stored or sent anywhere.</p>
+  <p>ETA Atlas has no accounts, no forms and no applications. The trip checker runs entirely in your browser — the passport and destination you pick are never sent anywhere. The only thing ever stored is a route you choose to save under “My routes” on the homepage: it is kept in your own browser (localStorage) on your own device, it never reaches us, and you can remove a route or clear all saved routes at any time from the same panel.</p>
   <h2>What we do not collect</h2>
   <ul class="notes">
     <li>No names, passport numbers, dates of birth or travel dates — the site never asks for them.</li>
