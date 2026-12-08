@@ -60,7 +60,10 @@ t("ics event states the route and the official-source line", () => {
   });
   assert.ok(ics.text.includes("Japan passport"), "route passport in event");
   assert.ok(ics.text.includes("ESTA"), "route system in event");
-  assert.ok(ics.text.includes("always confirm on the official site before you apply or book"), "official-source line in event");
+  // Lines are folded at 75 octets (RFC 5545), so the long DESCRIPTION is
+  // checked unfolded — unfolding is what every calendar client does first.
+  const unfolded = ics.text.replace(/\r\n /g, "");
+  assert.ok(unfolded.includes("always confirm on the official site before you apply or book"), "official-source line in event");
   assert.ok(ics.text.startsWith("BEGIN:VCALENDAR"), "valid ics envelope");
 });
 
@@ -124,6 +127,47 @@ t("group entry round-trips through My Routes storage", () => {
   s.save({ group: ["japan"], system: "esta", checked: "2026-12-08" });
   s.save({ group: ["a", "b", "c", "d", "e"], system: "esta", checked: "2026-12-08" });
   assert.strictEqual(s.load().length, 1);
+});
+
+t("past-date guard: a travel date before today gets no .ics", () => {
+  assert.strictEqual(AB.isPastDate("2020-01-10", "2026-12-08"), true, "a 2020 date is past");
+  assert.strictEqual(AB.isPastDate("2026-12-08", "2026-12-08"), false, "today itself is not past");
+  assert.strictEqual(AB.isPastDate("2027-03-20", "2026-12-08"), false, "a future date is not past");
+  assert.strictEqual(AB.isPastDate("", "2026-12-08"), false, "no date, no guard");
+  const verdict = AB.verdictFor(MATRIX, "japan", "esta");
+  const ics = AB.buildICS({
+    passport: "japan", system: "esta", verdict: verdict,
+    passportName: "Japan", systemName: "ESTA", travel: "2020-01-10"
+  });
+  assert.strictEqual(ics, null, "no .ics is offered for a past travel date");
+});
+
+t("ics content lines are folded to at most 75 octets (RFC 5545)", () => {
+  const verdict = AB.verdictFor(MATRIX, "japan", "esta");
+  const ics = AB.buildICS({
+    passport: "japan", system: "esta", verdict: verdict,
+    passportName: "Japan", systemName: "ESTA", destName: "United States", travel: "2027-03-20"
+  });
+  assert.ok(ics, "ics built");
+  ics.text.split("\r\n").forEach(function (line) {
+    assert.ok(Buffer.byteLength(line, "utf8") <= 75, "physical line within 75 octets: " + line.slice(0, 50));
+  });
+  // Unfolding (CRLF + single space removed) must restore the full text —
+  // the long DESCRIPTION survives intact, multi-byte characters included.
+  const unfolded = ics.text.replace(/\r\n /g, "");
+  assert.ok(unfolded.includes("DESCRIPTION:Japan passport → United States"), "description route survives folding");
+  assert.ok(unfolded.includes("always confirm on the official site before you apply or book"), "full official line survives folding");
+});
+
+t("ics SUMMARY uses the route-accurate 'Apply by:' wording", () => {
+  const verdict = AB.verdictFor(MATRIX, "japan", "esta");
+  const ics = AB.buildICS({
+    passport: "japan", system: "esta", verdict: verdict,
+    passportName: "Japan", systemName: "ESTA", destName: "United States", travel: "2027-03-20"
+  });
+  const unfolded = ics.text.replace(/\r\n /g, "");
+  assert.ok(unfolded.includes("SUMMARY:Apply by: ESTA (Japan passport → United States)"), "summary names system, passport and destination");
+  assert.ok(!unfolded.includes("Apply by today"), "old confusing wording is gone");
 });
 
 console.log("\n" + passed + " apply-by/group tests passed");

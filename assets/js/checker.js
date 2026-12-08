@@ -14,14 +14,27 @@
   var out = document.getElementById("ck-result");
   if (!selP || !selS || !out || !window.MATRIX) return;
   var AB = window.EtaApplyBy || null;
+  function addBlank(sel, text) {
+    var o = document.createElement("option");
+    o.value = ""; o.textContent = text;
+    sel.appendChild(o);
+  }
+  function sysOf(slug) {
+    var found = null;
+    window.SYSTEMS.forEach(function (x) { if (x.slug === slug) found = x; });
+    return found;
+  }
+  function destLabel(s) { return s.dest_label || (s.name + " — " + s.dest); }
+  addBlank(selP, "— pick your passport —");
   window.PASSPORTS.forEach(function (p) {
     var o = document.createElement("option");
     o.value = p.slug; o.textContent = p.name + " passport";
     selP.appendChild(o);
   });
+  addBlank(selS, "— where are you going? —");
   window.SYSTEMS.forEach(function (s) {
     var o = document.createElement("option");
-    o.value = s.slug; o.textContent = s.name + " — " + s.dest;
+    o.value = s.slug; o.textContent = destLabel(s);
     selS.appendChild(o);
   });
 
@@ -109,10 +122,12 @@
     /* Genuine download only: a Blob built from the same apply-by function
        the card displays. No sponsored/smartlink step — the site's ads
        config carries no Smartlink, so the download stays clean. */
+    var sys = sysOf(s);
     var ics = AB.buildICS({
       passport: p, system: s, verdict: v,
       passportName: nameOf(window.PASSPORTS, p),
       systemName: sysName(s),
+      destName: sys ? sys.dest : sysName(s),
       travel: dateIn ? dateIn.value : ""
     });
     if (!ics) return;
@@ -127,20 +142,58 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
   }
 
+  /* The primary official link FOR THE VERDICT GIVEN: a visa verdict links
+     to the system's official visa page (never to the authorisation the
+     traveller cannot use); every other verdict links to the system's one
+     official application/info address. */
+  function officialBlock(v, sys) {
+    if (!sys) return "";
+    if (v[0] === "visa" && sys.visa_url) {
+      return '<p><a class="btn" href="' + sys.visa_url + '" target="_blank" rel="noopener">' +
+        "You need a visa — check the official visa page →</a></p>";
+    }
+    if (sys.official) {
+      return '<p><a class="btn" href="' + sys.official + '" target="_blank" rel="noopener">' +
+        "Official site: " + sys.official_label + "</a></p>";
+    }
+    return "";
+  }
+
+  /* Compact form of the same link, for group-check rows. */
+  function officialRowLink(v, sys) {
+    if (!sys) return "";
+    if (v[0] === "visa" && sys.visa_url) {
+      return '<div class="v-official"><a href="' + sys.visa_url + '" target="_blank" rel="noopener">Official visa page →</a></div>';
+    }
+    if (sys.official) {
+      return '<div class="v-official"><a href="' + sys.official + '" target="_blank" rel="noopener">Official site: ' + sys.official_label + "</a></div>";
+    }
+    return "";
+  }
+
   function render() {
     var p = selP.value, s = selS.value;
+    if (!p || !s) {
+      out.innerHTML = '<div class="ck-card ck-empty"><h3>Pick your passport and destination to see your answer</h3>' +
+        "<p>Choose both above — your verdict, the official fee and the official application link appear here instantly. Nothing is stored or sent anywhere.</p></div>";
+      return;
+    }
     var v = verdict(p, s);
     if (!v) { out.innerHTML = ""; return; }
     var pname = selP.options[selP.selectedIndex].textContent;
     var sname = sysName(s);
+    var sys = sysOf(s);
     var saved = false;
     if (store) {
       store.load().forEach(function (r) { if (r.passport === p && r.system === s) saved = true; });
     }
-    var applyBy = AB && dateIn ? AB.applyByFor(s, v, dateIn.value) : null;
+    var pastDate = !!(AB && dateIn && dateIn.value && AB.isPastDate(dateIn.value));
+    var applyBy = AB && dateIn && !pastDate ? AB.applyByFor(s, v, dateIn.value) : null;
     var applyBlock = "";
     if (AB) {
-      if (applyBy) {
+      if (pastDate) {
+        applyBlock = '<p class="apply-by"><strong>That date is in the past — pick your real travel date.</strong></p>';
+      } else if (applyBy) {
         applyBlock = '<p class="apply-by"><strong>Apply by ' + AB.formatLong(applyBy) + '</strong> — ' +
           AB.windowLabel(s) + ', and you travel on ' + AB.formatLong(dateIn.value) + '.</p>' +
           '<p><button type="button" class="btn btn-light" id="ck-ics">Add apply-by date to calendar (.ics)</button></p>';
@@ -151,13 +204,24 @@
           AB.windowLabel(s).charAt(0).toLowerCase() + AB.windowLabel(s).slice(1) + '.</p>';
       }
     }
+    /* The system's official fee and validity ride in the card wherever the
+       verdict is about that system. A visa verdict shows neither: the fee
+       in the data is the authorisation's, not the visa route's, and no
+       visa fee is invented. */
+    var factsLine = "";
+    if (sys && sys.fee && v[0] !== "visa" && v[0] !== "special") {
+      factsLine = '<p class="ck-facts"><strong>' + sname + ' — official fee:</strong> ' + sys.fee +
+        '<br><strong>Valid:</strong> ' + sys.validity + "</p>";
+    }
     out.innerHTML =
       '<div class="ck-card">' +
       '<span class="chip ' + window.CODE_CLASS[v[0]] + '">' + window.CODE_LABEL[v[0]] + "</span>" +
       "<h3>" + v[1] + "</h3>" +
       "<p>" + v[2] + "</p>" +
+      factsLine +
+      officialBlock(v, sys) +
       applyBlock +
-      '<p><a class="btn" href="/systems/' + s + '/">Full ' + sname + ' guide →</a> ' +
+      '<p><a class="btn btn-light" href="/systems/' + s + '/">Full ' + sname + ' guide →</a> ' +
       '<a href="/passports/' + p + '/">All nine answers for the ' + pname + "</a></p>" +
       (store ? '<p><button type="button" class="btn btn-light" id="ck-save">' +
         (saved ? "Saved to My routes ✓ — tap to update the date" : "Save to My routes") +
@@ -189,7 +253,7 @@
   if (gSystem) {
     window.SYSTEMS.forEach(function (s) {
       var o = document.createElement("option");
-      o.value = s.slug; o.textContent = s.name + " — " + s.dest;
+      o.value = s.slug; o.textContent = destLabel(s);
       gSystem.appendChild(o);
     });
   }
@@ -221,6 +285,7 @@
       return;
     }
     var s = gSystem.value;
+    var sys = sysOf(s);
     var rows = AB.groupVerdicts(window.MATRIX, passports, s);
     var html = '<div class="ck-card"><p class="honesty-note"><strong>Information, not an official source.</strong> ETA Atlas is an independent guide — always confirm on the official site before you apply or book.</p>' +
       '<div class="table-scroll"><table class="data-table group-table"><thead><tr><th>Traveller</th><th>' + sysName(s) + ' verdict</th></tr></thead><tbody>';
@@ -228,7 +293,8 @@
       if (!r.verdict) return;
       html += '<tr><td><strong>' + nameOf(window.PASSPORTS, r.passport, " passport") + '</strong></td>' +
         '<td><span class="chip ' + window.CODE_CLASS[r.verdict[0]] + '">' + window.CODE_LABEL[r.verdict[0]] + '</span>' +
-        '<div class="v-head">' + r.verdict[1] + '</div><div class="v-detail">' + r.verdict[2] + "</div></td></tr>";
+        '<div class="v-head">' + r.verdict[1] + '</div><div class="v-detail">' + r.verdict[2] + "</div>" +
+        officialRowLink(r.verdict, sys) + "</td></tr>";
     });
     html += "</tbody></table></div></div>";
     gOut.innerHTML = html;

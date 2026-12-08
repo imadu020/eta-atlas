@@ -91,15 +91,76 @@
     return w ? w.label : "";
   }
 
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  /* Today as an ISO date (UTC) — the reference point for the past-date
+     guard. A travel date strictly before today is in the past: no
+     apply-by line and no .ics are offered for it. */
+  function todayISO() {
+    var n = new Date();
+    return n.getUTCFullYear() + "-" + pad2(n.getUTCMonth() + 1) + "-" + pad2(n.getUTCDate());
+  }
+
+  function isPastDate(iso, todayIso) {
+    var d = parseISODate(iso);
+    var t = parseISODate(todayIso || todayISO());
+    if (d === null || t === null) return false;
+    return d < t;
+  }
+
   function icsEscape(s) {
     return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
   }
 
   function icsDate(iso) { return iso.replace(/-/g, ""); }
 
+  /* UTF-8 octet length of one character (surrogate pairs count once). */
+  function charOctets(code, next) {
+    if (code < 0x80) return 1;
+    if (code < 0x800) return 2;
+    if (code >= 0xD800 && code <= 0xDBFF && next !== undefined && next >= 0xDC00 && next <= 0xDFFF) return 4;
+    return 3;
+  }
+
+  function utf8Length(s) {
+    var n = 0;
+    for (var i = 0; i < s.length; i++) {
+      var w = charOctets(s.charCodeAt(i), i + 1 < s.length ? s.charCodeAt(i + 1) : undefined);
+      n += w;
+      if (w === 4) i++;
+    }
+    return n;
+  }
+
+  /* RFC 5545 §3.1 folding: no content line may exceed 75 octets.
+     Longer lines are split into physical lines joined by CRLF + one
+     space; the continuation space counts toward the 75, and a split
+     never falls inside a multi-byte UTF-8 character. Unfolding (removing
+     every CRLF+space) restores the original line exactly. */
+  function foldLine(line) {
+    if (utf8Length(line) <= 75) return [line];
+    var out = [], cur = "", curLen = 0;
+    for (var i = 0; i < line.length; i++) {
+      var w = charOctets(line.charCodeAt(i), i + 1 < line.length ? line.charCodeAt(i + 1) : undefined);
+      var ch = w === 4 ? line.substr(i, 2) : line[i];
+      if (w === 4) i++;
+      if (curLen + w > 75) { out.push(cur); cur = " " + ch; curLen = 1 + w; }
+      else { cur += ch; curLen += w; }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  function foldLines(lines) {
+    var out = [];
+    lines.forEach(function (l) { foldLine(l).forEach(function (p) { out.push(p); }); });
+    return out;
+  }
+
   /* A one-day, all-day calendar event on the apply-by date. The event text
      states the route and carries the site's own official-source line. */
   function buildICS(opts) {
+    if (isPastDate(opts.travel)) return null; /* past-date guard: no .ics for a dead deadline */
     var applyBy = applyByFor(opts.system, opts.verdict, opts.travel);
     if (!applyBy) return null;
     var next = toISODate(parseISODate(applyBy) + 1);
@@ -107,7 +168,8 @@
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     var stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) +
       "T" + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + "Z";
-    var route = opts.passportName + " passport → " + opts.systemName;
+    var dest = opts.destName || opts.systemName;
+    var route = opts.passportName + " passport → " + dest;
     var lines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
@@ -118,7 +180,7 @@
       "DTSTAMP:" + stamp,
       "DTSTART;VALUE=DATE:" + icsDate(applyBy),
       "DTEND;VALUE=DATE:" + icsDate(next),
-      "SUMMARY:" + icsEscape("Apply by today: " + opts.systemName + " (" + route + ")"),
+      "SUMMARY:" + icsEscape("Apply by: " + opts.systemName + " (" + route + ")"),
       "DESCRIPTION:" + icsEscape(
         route + " — " + (opts.verdict ? opts.verdict[1] : "") + "\n" +
         "Travel date: " + formatLong(opts.travel) + ". " + windowLabel(opts.system) + ".\n" +
@@ -126,7 +188,7 @@
       "END:VEVENT",
       "END:VCALENDAR"
     ];
-    return { date: applyBy, text: lines.join("\r\n") + "\r\n" };
+    return { date: applyBy, text: foldLines(lines).join("\r\n") + "\r\n" };
   }
 
   var api = {
@@ -136,6 +198,10 @@
     groupVerdicts: groupVerdicts,
     applyByFor: applyByFor,
     windowLabel: windowLabel,
+    isPastDate: isPastDate,
+    todayISO: todayISO,
+    foldLine: foldLine,
+    utf8Length: utf8Length,
     buildICS: buildICS,
     formatLong: formatLong,
     parseISODate: parseISODate,

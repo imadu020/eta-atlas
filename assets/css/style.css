@@ -5,7 +5,7 @@
 --sh-1:0 1px 2px rgba(17,17,17,.06),0 10px 30px -12px rgba(17,17,17,.18);
 --sh-2:0 2px 4px rgba(17,17,17,.08),0 24px 48px -16px rgba(17,17,17,.28);
 --r-s:10px;--r-m:14px;--r-l:20px;--r-pill:999px;
---s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px}
+--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:#fff;line-height:1.65;font-size:16.5px}
@@ -24,7 +24,7 @@ p{margin:.5em 0}
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.25rem;text-decoration:none}
 .logo-mark{display:inline-flex;background:var(--accent);border-radius:var(--r-s);padding:5px}
 .main-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
-.main-nav a{text-decoration:none;padding:7px 11px;border-radius:var(--r-s);font-weight:600;font-size:.95rem}
+.main-nav a{text-decoration:none;padding:11px 11px;border-radius:var(--r-s);font-weight:600;font-size:.95rem}
 .main-nav a:hover{background:var(--soft)}
 .main-nav a[aria-current="page"]{background:var(--ink);color:#fff}
 /* hero */
@@ -41,6 +41,7 @@ p{margin:.5em 0}
 .checker-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px}
 .checker label{font-weight:700;display:block}
 .checker select{display:block;width:100%;margin-top:6px;padding:12px;font:inherit;border:2px solid var(--ink);border-radius:var(--r-s);background:#fff}
+#ck-date{display:block;width:100%;margin-top:6px;padding:12px;font:inherit;border:2px solid var(--ink);border-radius:var(--r-s);background:#fff;min-height:48px}
 .ck-result{margin-top:18px;max-width:760px}
 .ck-card{border:2px solid var(--ink);border-left:10px solid var(--accent);border-radius:10px;padding:16px 18px;background:#fff}
 .ck-card h3{margin:.1em 0 .3em;font-size:1.2rem}
@@ -106,7 +107,11 @@ p{margin:.5em 0}
 .foot-links a{font-weight:600}
 .foot-note{color:var(--muted);font-size:.9rem}
 /* ads */
-.ad-slot{margin:22px auto;text-align:center}
+/* CLS reserves (heights only — formats/keys untouched): page-top = 90px unit + ~28px label = 118px; page-bottom = 250px unit + label = 278px. The page-bottom slot also carries the unbounded Native unit, so 278px is a floor only — native content may grow the slot further. Unfilled slots are removed from the DOM by ads.js, so a reserve never leaves a permanent gap. */
+.ad-slot{margin:22px auto;text-align:center;max-width:100%;overflow:hidden;contain:layout style}
+.ad-slot iframe{max-width:100%}
+.ad-slot[data-slot="page-top"]{min-height:118px}
+.ad-slot[data-slot="page-bottom"]{min-height:278px}
 .ad-label{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
 @media (max-width:640px){
   h1{font-size:1.8rem}.hero h1{font-size:2.1rem}
@@ -178,7 +183,7 @@ p{margin:.5em 0}
   .scam-row{grid-template-columns:1fr}
   .alert-in{flex-direction:column;gap:6px}
   .sticky-cta{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:var(--ink);color:#fff;text-align:center;font-weight:800;padding:13px;border-radius:var(--r-s);text-decoration:none;border:3px solid var(--accent)}
-  body{padding-bottom:64px}
+  body{padding-bottom:76px}
 }
 
 /* ---- Wave 3: first-screen checker, honesty line, My routes ---- */
@@ -236,7 +241,7 @@ p{margin:.5em 0}
 .checker-panel .honesty-note{background:var(--tint-2);color:var(--ink);border-left-color:var(--ink)}
 .alert-strip{padding-top:72px}
 /* buttons — kit grammar: yellow fill, black text (never white on yellow) */
-.btn{background:var(--accent);color:var(--ink);border:2px solid var(--ink);border-radius:var(--r-m);padding:13px 26px;font-weight:700;box-shadow:var(--sh-1);transition:background .18s,transform .18s}
+.btn{background:var(--accent);color:var(--ink);border:2px solid var(--ink);border-radius:var(--r-m);padding:13px 26px;font-weight:700;box-shadow:var(--sh-1);transition:background-color .18s var(--ease),transform .18s var(--ease),opacity .18s var(--ease)}
 .btn:hover{background:var(--ink);color:var(--accent);outline:none;transform:translateY(-1px)}
 .btn-light{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
 .btn-light:hover{background:var(--tint-2);color:var(--ink)}
@@ -273,6 +278,23 @@ p{margin:.5em 0}
 .directory h2{font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;letter-spacing:-.02em}
 .site-header{box-shadow:var(--sh-1)}
 @media (max-width:640px){.stat-n{font-size:1.6rem}.checker-panel{padding:20px}}
+
+/* ---- Phase 2 (8 Dec 2026): motion system, M6 scroll-padding ----
+   One discipline: transitions run on transform/opacity only (the established
+   button background-color change is the sole exception, timed via --ease).
+   Card/row shadows are NOT transitioned — a hover shadow change, where an
+   earlier rule sets one, applies instantly; only the lift is animated.
+   Verdict entrance: checker.js renders into #ck-result / #g-result by
+   replacing innerHTML and toggles no hook class, so a per-verdict entrance
+   cannot be triggered in pure CSS without JS changes. Fallback (honest):
+   the entrance runs on .checker-panel once, on page load. */
+.sys-card,.mini-card,.tool-card{transition:transform .18s var(--ease),opacity .18s var(--ease)}
+.sys-card:hover,.mini-card:hover,.tool-card:hover{transform:translateY(-2px)}
+.board-row{transition:transform .18s var(--ease),opacity .18s var(--ease)}
+.board-row:hover{transform:translateY(-2px)}
+@keyframes verdict-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.checker-panel{animation:verdict-in .25s var(--ease)}
+@media (max-width:640px){html{scroll-padding-top:190px}}
 
 /* ---- Pass 2 refinement (8 Dec 2026): focus / selection / motion states ----
    Identity unchanged: --brand/--accent stay #FFD500 byte-identical. */

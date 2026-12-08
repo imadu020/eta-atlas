@@ -6,11 +6,11 @@ PLAIN RULES: this site never takes an application and never charges for anything
 It tells travellers which travel authorisation they need, what it officially costs,
 and sends them to the ONE official government address. Every fact carries a source
 and a checked-on date. Information only — not immigration advice."""
-import json, os
+import datetime, json, os
 
 BASE = "https://eta-atlas.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CHECKED = "4 December 2026"
+CHECKED = "8 December 2026"
 ACCENT = "#FFD500"
 
 LOGO = ('<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">'
@@ -36,9 +36,11 @@ SISTERS = [
 # ---------------------------------------------------------------- systems
 # fee / validity / stay / processing verified 3 Dec 2026 from official or primary sources.
 SYSTEMS = [
- dict(slug="etias", name="ETIAS", dest="Europe — 30 countries", region="Schengen area + Cyprus",
+ dict(slug="etias", name="ETIAS", dest="Europe — 30 countries", dest_label="Europe (30 countries) — ETIAS",
+      visa_url="https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en",
+      region="Schengen area + Cyprus",
       status="Not in operation", live=False,
-      status_line="Not started. No launch date has been set; 2027 is the earliest expectation.",
+      status_line="Not started. ETIAS is not in operation and no launch date has been announced; the EU will confirm the start date several months in advance.",
       fee="€20 (free for under-18s and over-70s)", validity="3 years, or until your passport expires",
       stay="Up to 90 days in any 180-day period", processing="Not open yet — nobody can apply today",
       official="https://travel-europe.europa.eu/etias", official_label="travel-europe.europa.eu",
@@ -58,7 +60,9 @@ SYSTEMS = [
             "€20 per person, free for travellers under 18 and over 70. Pay only on the official EU site when it opens — the fee is charged once and the authorisation lasts 3 years."),
            ("Is ETIAS a visa?",
             "No. It is a pre-travel authorisation for people who already travel visa-free. If your nationality needs a Schengen visa, you keep applying for the visa instead.")]),
- dict(slug="ees", name="EES", dest="Europe — Schengen borders", region="All Schengen external borders",
+ dict(slug="ees", name="EES", dest="Europe — Schengen borders", dest_label="Europe — Schengen borders (EES)",
+      visa_url="https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en",
+      region="All Schengen external borders",
       status="Live since 10 April 2026", live=True,
       status_line="Fully operational at all Schengen external borders since 10 April 2026.",
       fee="Free — there is nothing to pay and nothing to apply for", validity="Your border record is kept for 3 years",
@@ -80,7 +84,9 @@ SYSTEMS = [
             "Yes. Entries and exits are recorded digitally, and the system counts your 90-in-180 days for you."),
            ("Who is exempt from EES?",
             "EU, EEA and Swiss citizens, and holders of EU residence permits or long-stay visas, are not recorded in EES.")]),
- dict(slug="uk-eta", name="UK ETA", dest="United Kingdom", region="United Kingdom",
+ dict(slug="uk-eta", name="UK ETA", dest="United Kingdom", dest_label="United Kingdom — UK ETA",
+      visa_url="https://www.gov.uk/check-uk-visa",
+      region="United Kingdom",
       status="Live — strictly enforced", live=True,
       status_line="Live, and since 25 February 2026 airlines must check it before boarding.",
       fee="£20", validity="2 years, or until your passport expires",
@@ -102,7 +108,9 @@ SYSTEMS = [
             "Yes. Since April 2025, visa-free visitors from Europe need an ETA too. Only British and Irish citizens are exempt."),
            ("Can I transit the UK on an ETA?",
             "If you pass through UK border control during your connection, you need an ETA (or a visa). Airside transit without crossing border control does not.")]),
- dict(slug="esta", name="ESTA", dest="United States", region="United States",
+ dict(slug="esta", name="ESTA", dest="United States", dest_label="United States — ESTA",
+      visa_url="https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+      region="United States",
       status="Live", live=True,
       status_line="Live since 2009 — the fee rose to $40 in September 2025 and is inflation-adjusted each year.",
       fee="US$40.62 (US$10.62 if refused)", validity="2 years, or until your passport expires",
@@ -124,7 +132,9 @@ SYSTEMS = [
             "Citizens of the 42 Visa Waiver Program countries, for visits of up to 90 days. Canadians do not need an ESTA. Everyone else needs a US visa."),
            ("How long is ESTA valid?",
             "Two years, or until the passport you applied with expires — whichever comes first. A new passport means a new ESTA.")]),
- dict(slug="canada-eta", name="Canada eTA", dest="Canada", region="Canada",
+ dict(slug="canada-eta", name="Canada eTA", dest="Canada", dest_label="Canada — eTA",
+      visa_url="https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada.html",
+      region="Canada",
       status="Live", live=True,
       status_line="Live — needed only for flying to or through Canada.",
       fee="CA$7", validity="Up to 5 years, or until your passport expires",
@@ -146,7 +156,9 @@ SYSTEMS = [
             "No. The eTA is only for flying to or through Canada. Land and sea arrivals do not need one (you still need the right passport or visa for your nationality)."),
            ("How long is an eTA valid?",
             "Up to 5 years, linked to your passport. If you renew your passport, you need a new eTA.")]),
- dict(slug="australia-eta", name="Australia ETA", dest="Australia", region="Australia",
+ dict(slug="australia-eta", name="Australia ETA", dest="Australia", dest_label="Australia — ETA / eVisitor",
+      visa_url="https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600",
+      region="Australia",
       status="Live", live=True,
       status_line="Live — applied for only inside the official Australian ETA app.",
       fee="AUD 20 app service charge (no visa application charge)", validity="12 months, or until your passport expires",
@@ -168,7 +180,9 @@ SYSTEMS = [
             "Often, yes. Most European passports are also eligible for the free eVisitor (subclass 651), applied for online. The ETA app is faster for many people; the eVisitor is free."),
            ("How long can I stay on an ETA?",
             "Up to 3 months per visit, with as many visits as you like during the ETA's 12-month validity.")]),
- dict(slug="nzeta", name="NZeTA", dest="New Zealand", region="New Zealand",
+ dict(slug="nzeta", name="NZeTA", dest="New Zealand", dest_label="New Zealand — NZeTA",
+      visa_url="https://www.immigration.govt.nz/visas/visitor-visa",
+      region="New Zealand",
       status="Live", live=True,
       status_line="Live — request it before you board; most visitors also pay the NZ$100 visitor levy in the same payment.",
       fee="NZ$17 in the app or NZ$23 online, plus the NZ$100 IVL for most visitors (NZ$117 / NZ$123 total)",
@@ -191,7 +205,9 @@ SYSTEMS = [
             "Two years, for multiple visits of up to 3 months each (6 months for UK passport holders)."),
            ("Do Australians need an NZeTA?",
             "Australian citizens do not. Australian permanent residents do.")]),
- dict(slug="k-eta", name="K-ETA", dest="South Korea", region="South Korea",
+ dict(slug="k-eta", name="K-ETA", dest="South Korea", dest_label="South Korea — K-ETA",
+      visa_url="https://www.visa.go.kr",
+      region="South Korea",
       status="Live — with a temporary exemption for 22 countries", live=True,
       status_line="Live. Travellers from 22 countries are temporarily exempt until 31 December 2027 — extended again on 23 November 2026.",
       fee="₩10,000 (about US$7)", validity="3 years, or until your passport expires",
@@ -213,7 +229,9 @@ SYSTEMS = [
             "₩10,000 (about US$7), paid only on k-eta.go.kr or the official app. It is valid for 3 years."),
            ("Who never needs a K-ETA?",
             "Travellers aged 17 and under and 65 and over, whatever their passport, plus citizens of the 22 exempt countries until 31 December 2027.")]),
- dict(slug="eta-il", name="ETA-IL", dest="Israel", region="Israel",
+ dict(slug="eta-il", name="ETA-IL", dest="Israel", dest_label="Israel — ETA-IL",
+      visa_url="https://www.gov.il/en/departments/topics/visa_builder/govil-landing-page",
+      region="Israel",
       status="Live — mandatory since 1 January 2025", live=True,
       status_line="Mandatory for visa-exempt visitors since 1 January 2025.",
       fee="₪25 (about US$7)", validity="Up to 2 years, or until your passport expires",
@@ -287,7 +305,7 @@ def verdict(p, slug):
     if slug == "etias":
         c = p["schengen"]
         if c == "eu": return ("none", "No ETIAS needed", "EU, EEA and Swiss citizens are exempt — ETIAS is only for visa-free visitors from outside Europe.")
-        if c == "free": return ("future", "ETIAS — not yet", "You travel visa-free today. When ETIAS launches (no date set; 2027 at the earliest) you will need one before you fly: €20, valid 3 years.")
+        if c == "free": return ("future", "ETIAS — not yet", "You travel visa-free today. ETIAS is not in operation and no launch date has been announced — the EU will confirm the start date several months in advance. When it starts you will need one before you fly: €20, valid 3 years. Anyone charging you for ETIAS today is not official.")
         return ("visa", "Schengen visa required", "Your nationality needs a Schengen visa. ETIAS does not apply to you and never replaces the visa.")
     if slug == "ees":
         c = p["schengen"]
@@ -375,7 +393,7 @@ CHANGES = [
 ]
 
 HOME_FAQ = [
- ("Do I need ETIAS right now?", "No. ETIAS has not started and has no launch date. The EU promises several months of notice; 2027 is the earliest expectation. Anyone selling you an ETIAS today is not official."),
+ ("Do I need ETIAS right now?", "No. ETIAS is not in operation and no launch date has been announced. The EU will confirm the start date several months in advance. Anyone charging you for ETIAS today is not official."),
  ("What is the difference between an ETA, ESTA and ETIAS?", "They are the same idea run by different governments: ESTA is America's, ETIAS will be Europe's, the UK ETA is Britain's, and Canada, Australia, New Zealand, Korea and Israel each run their own. None of them is a visa, and none of them works for another country."),
  ("How do I know an application site is official?", "Check the address. Official sites are government addresses: esta.cbp.dhs.gov, gov.uk, canada.ca, travel-europe.europa.eu, k-eta.go.kr, israel-entry.piba.gov.il, nzeta.immigration.govt.nz, and the Australian ETA app published by the Department of Home Affairs. The fee is the second test — if the price is far above the official fee on this site, you are on a commercial copy."),
  ("Can one authorisation cover a whole trip?", "No. Each system belongs to one destination. A trip through London to New York and on to Toronto can need a UK ETA, an ESTA and a Canada eTA — three separate applications."),
@@ -390,7 +408,7 @@ FAQ_PAGE = HOME_FAQ + [
 ]
 
 # ---------------------------------------------------------------- templates
-def head(title, desc, path, extra="", robots="index, follow"):
+def head(title, desc, path, extra="", robots="index, follow", canonical=True):
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -403,7 +421,7 @@ def head(title, desc, path, extra="", robots="index, follow"):
 <meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-6F8MPDE6PD"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-6F8MPDE6PD');</script>
-<link rel="canonical" href="{BASE}{path}">
+{f'<link rel="canonical" href="{BASE}{path}">' if canonical else ''}
 <meta property="og:site_name" content="ETA Atlas">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{title}">
@@ -413,6 +431,9 @@ def head(title, desc, path, extra="", robots="index, follow"):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{BASE}/og-image.png">
 <meta name="theme-color" content="{ACCENT}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -560,6 +581,12 @@ def faq_schema(items):
                             "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
     return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
 
+def website_schema():
+    # Homepage only. No SearchAction: the site has no real search URL.
+    data = {"@context": "https://schema.org", "@type": "WebSite", "name": "ETA Atlas",
+            "url": BASE + "/"}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
+
 def web_schema(name, desc, path):
     data = {"@context": "https://schema.org", "@type": "WebPage", "name": name,
             "description": desc, "url": BASE + path,
@@ -617,7 +644,9 @@ def page_home():
     data_js = ("<script>window.PASSPORTS=" + json.dumps(
         [{"name": p["name"], "slug": p["slug"]} for p in PASSPORTS]) +
         ";window.SYSTEMS=" + json.dumps(
-        [{"name": s["name"], "slug": s["slug"], "dest": s["dest"]} for s in SYSTEMS]) +
+        [{"name": s["name"], "slug": s["slug"], "dest": s["dest"], "dest_label": s["dest_label"],
+          "fee": s["fee"], "validity": s["validity"], "official": s["official"],
+          "official_label": s["official_label"], "visa_url": s["visa_url"]} for s in SYSTEMS]) +
         ";window.MATRIX=" + json.dumps(matrix) + ";window.CODE_LABEL=" + json.dumps(CODE_LABEL) +
         ";window.CODE_CLASS=" + json.dumps(CODE_CLASS) + ";</script>\n")
     title = "ETA Atlas — Do I Need an ETA, ESTA or ETIAS? Check Every Travel Authorisation"
@@ -634,7 +663,7 @@ def page_home():
       <div class="stat"><span class="stat-n">9</span><span class="stat-l">authorisation systems</span></div>
       <div class="stat"><span class="stat-n">32</span><span class="stat-l">passports covered</span></div>
       <div class="stat"><span class="stat-n">288</span><span class="stat-l">passport-and-destination answers</span></div>
-      <div class="stat"><span class="stat-n">4 Dec 2026</span><span class="stat-l">fees &amp; statuses last checked</span></div>
+      <div class="stat"><span class="stat-n">8 Dec 2026</span><span class="stat-l">fees &amp; statuses last checked</span></div>
     </div>
 <section class="checker" id="checker">
   <div class="checker-panel">
@@ -644,7 +673,8 @@ def page_home():
       <label>Your passport
         <select id="ck-passport"></select></label>
       <label>Where are you going?
-        <select id="ck-system"></select></label>
+        <select id="ck-system"></select>
+        <span class="field-hint">Going to France, Spain or Italy? Choose Europe — ETIAS (and EES at the border).</span></label>
       <label>Travel date (optional — for your apply-by date)
         <input type="date" id="ck-date"></label>
     </div>
@@ -758,7 +788,7 @@ def page_home():
 </main>
 {footer()}
 """
-    extra = faq_schema(HOME_FAQ) + web_schema("ETA Atlas", desc, "/") + data_js + \
+    extra = faq_schema(HOME_FAQ) + website_schema() + web_schema("ETA Atlas", desc, "/") + data_js + \
         '<script src="/assets/js/my-routes.js" defer></script>\n' \
         '<script src="/assets/js/apply-by.js" defer></script>\n' \
         '<script src="/assets/js/checker.js" defer></script>\n'
@@ -1036,7 +1066,7 @@ def page_passport(p):
 
 def page_faq():
     title = "Travel Authorisation FAQ — ETIAS, ETA, ESTA Questions Answered | ETA Atlas"
-    desc = "Answers to the questions travellers ask most: Is ETIAS live? What does ESTA cost in 2026? How do I spot a fake application site? Checked 3 December 2026."
+    desc = "Answers to the questions travellers ask most: Is ETIAS live? What does ESTA cost in 2026? How do I spot a fake application site? Checked 8 December 2026."
     body = f"""{header("/faq/")}
 <main>
 <section class="wrap page-head">
@@ -1193,6 +1223,8 @@ def page_tool_schengen():
 </section>
 {AD_TOP}
 <section class="wrap">
+  <p><strong>All 29 Schengen countries share one allowance: France, Spain, Italy, Germany and the rest count together — 90 days in any 180-day period.</strong></p>
+  <p>Use the exact entry/exit dates from your passport stamps or travel bookings.</p>
   <div class="tool-panel">
     <h2>Your past Schengen trips (last 180 days)</h2>
     <div id="sg-rows"></div>
@@ -1222,13 +1254,13 @@ def page_tool_scam():
         ("nzeta", "NZeTA — official NZ$117 by app (most visitors)"), ("k-eta", "K-ETA — official ₩10,000"),
         ("eta-il", "ETA-IL — official ₪25"), ("etias", "ETIAS — NOT OPEN (any price is a scam)")])
     title = "Is This ETA / ESTA Site a Scam? Free Website Checker | ETA Atlas"
-    desc = "Paste any ETA, ESTA, ETIAS or eTA website address for an instant verdict against the nine official government addresses — plus a check of the price you were quoted."
+    desc = "Paste any ETA, ESTA, ETIAS or eTA website address for an instant verdict against the official addresses for all nine systems (Australia's ETA is app-only — there is no official website) — plus a check of the price you were quoted."
     body = f"""{header("/tools/")}
 <main>
 <section class="wrap page-head">
   <p class="crumb"><a href="/tools/">Tools</a> / Scam checker</p>
   <h1>Is this application site a scam?</h1>
-  <p class="lede">Copycat sites imitate the official forms and charge up to eight times the real fee — and right now they are selling an ETIAS that does not exist. Paste the address of the site you are looking at. We test it against the nine official government addresses and the tricks copycats use. The check runs in your browser; the address is never sent to us.</p>
+  <p class="lede">Copycat sites imitate the official forms and charge up to eight times the real fee — and right now they are selling an ETIAS that does not exist. Paste the address of the site you are looking at. We test it against the official addresses for all nine systems — Australia's ETA is app-only, so there is no official website for it — and the tricks copycats use. The check runs in your browser; the address is never sent to us.</p>
 </section>
 {AD_TOP}
 <section class="wrap">
@@ -1305,7 +1337,7 @@ def page_404():
 </main>
 {footer()}
 """
-    return head(title, desc, "/404.html", robots="noindex, follow") + body
+    return head(title, desc, "/404.html", robots="noindex", canonical=False) + body
 
 # ---------------------------------------------------------------- main
 def write(path, html):
@@ -1338,7 +1370,8 @@ def main():
     emit("about/index.html", page_about(), "/about/")
     emit("privacy/index.html", page_privacy(), "/privacy/")
     write("404.html", page_404())
-    items = "".join(f'  <url><loc>{BASE}{u}</loc><lastmod>2026-12-04</lastmod></url>\n' for u in urls)
+    build_date = datetime.date.today().isoformat()
+    items = "".join(f'  <url><loc>{BASE}{u}</loc><lastmod>{build_date}</lastmod></url>\n' for u in urls)
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
     write("f1ca0c958e9477edec0d899c29dd07b2.txt", "f1ca0c958e9477edec0d899c29dd07b2\n")

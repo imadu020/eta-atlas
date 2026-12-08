@@ -74,18 +74,24 @@
         return n;
       }
       var exit = parseDate($("sg-exit").value);
+      if (exit !== null && exit < entry) {
+        sgOut.innerHTML = '<div class="verdict warn"><h3>Check your planned trip</h3><p>Your planned exit is before entry — check the dates.</p></div>';
+        return;
+      }
       var planned = new Set();
       if (exit !== null && exit >= entry) {
         for (var d2 = entry; d2 <= exit; d2++) planned.add(d2);
-        var firstBad = null, peak = 0;
+        var firstBad = null, peak = 0, countAtFirstBad = 0;
         planned.forEach(function (day) {
           var u = usedInWindow(day, planned);
           if (u > peak) peak = u;
-          if (u > 90 && firstBad === null) firstBad = day;
+          if (u > 90 && firstBad === null) { firstBad = day; countAtFirstBad = u; }
         });
         if (firstBad !== null) {
-          sgOut.innerHTML = '<div class="verdict bad"><h3>✕ This trip breaks the 90/180 rule on ' + fmt(firstBad) + '</h3>' +
-            '<p>Counting the 180 days ending ' + fmt(firstBad) + ', you would be at <strong>' + peak + ' days</strong> — over the 90-day limit. Shorten the trip or move it later, and check again. Since April 2026 the EES records every entry and exit and counts these days automatically.</p></div>';
+          sgOut.innerHTML = '<div class="verdict bad"><h3>✕ This trip breaks the 90/180 rule.</h3>' +
+            '<p>On ' + fmt(firstBad) + ' you would be at <strong>' + countAtFirstBad + ' days</strong> in the 180 days ending that day — over the 90-day limit.' +
+            (peak > countAtFirstBad ? ' (later in the trip it reaches ' + peak + ' days)' : '') +
+            ' Shorten the trip or move it later, and check again. Since April 2026 the EES records every entry and exit and counts these days automatically.</p></div>';
         } else {
           sgOut.innerHTML = '<div class="verdict ok"><h3>✓ This trip is within the 90/180 rule</h3>' +
             '<p>' + fmt(entry) + ' → ' + fmt(exit) + ' is ' + planned.size + ' day(s). At its heaviest point the rolling 180-day count reaches <strong>' + peak + ' of 90 days</strong>, so the trip complies — as long as the past trips above are complete.</p></div>';
@@ -156,9 +162,9 @@
         var systemWord = /esta|etias|eta|evisa|visa/.test(host);
         if (systemWord) reasons.push("⚠ The address is built around a permit name (ESTA/ETIAS/ETA/visa). That is the standard copycat pattern: the name of the system, plus words like apply/online/official, on a private domain.");
         var suffixOk = GOV_SUFFIX.some(function (s) { return host === s.slice(1) || host.endsWith(s); });
-        if (suffixOk) reasons.push("The address ends in a government suffix, but it is not one of the nine official addresses this site tracks. It may be a different genuine government page (for example a visa or embassy page) — check which system you actually need first.");
+        if (suffixOk) reasons.push("The address ends in a government suffix, but it is not one of the official application addresses for the nine systems this site tracks. It may be a different genuine government page (for example a visa or embassy page) — check which system you actually need first.");
         if (/etias/.test(host)) reasons.push("⚠ ETIAS is NOT in operation — no start date has been set. Any site taking an ETIAS application or payment today is selling something that does not exist.");
-        if (reasons.length === 0) reasons.push("This address is not one of the nine official application addresses. It may be a legitimate travel business, but it is not the government — do not pay a government fee on it.");
+        if (reasons.length === 0) reasons.push("This address is not one of the official application addresses for the nine systems this site tracks (Australia's ETA is app-only — it has no official website). It may be a legitimate travel business, but it is not the government — do not pay a government fee on it.");
         level = (buried || govWord || /etias/.test(host)) ? "bad" : "warn";
       }
       var cls = level === "ok" ? "ok" : level === "bad" ? "bad" : "warn";

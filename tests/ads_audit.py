@@ -3,7 +3,10 @@
 Asserts: real Adsterra keys present in ads.js, no popunder/social-bar code anywhere,
 every content page carries exactly one page-top and one page-bottom slot, and the
 page-bottom unit sits in-content (not page-end) on guides, passport pages, tools
-and the homepage."""
+and the homepage. Also pins the settled Smartlink placement: every generated page
+(incl. 404.html) carries exactly one footer "Sponsored" link with
+rel containing "sponsored" and target="_blank", and no generated page contains
+popunder/social-bar script markers anywhere in its full HTML."""
 import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -52,6 +55,38 @@ bottom_before("passports/pakistan/index.html", "</main>", "passport page")
 bottom_before("tools/schengen-calculator/index.html", "Questions about the 90/180 rule", "schengen tool (below results panel)")
 bottom_before("tools/scam-checker/index.html", "Questions about scam sites", "scam tool (below results panel)")
 bottom_before("tools/passport-check/index.html", "Questions about passport validity", "passport-dates tool (below results panel)")
+
+# Settled Smartlink placement (build.py footer): exactly one footer "Sponsored"
+# link per generated page — all pages incl. 404.html — with rel~sponsored and
+# target="_blank".
+bad = []
+for p in pages:
+    html = open(os.path.join(ROOT, p), encoding="utf-8").read()
+    footer = re.search(r"<footer\b.*?</footer>", html, re.S)
+    scope = footer.group(0) if footer else ""
+    links = re.findall(r"<a\b([^>]*)>\s*Sponsored\s*</a>", scope)
+    if len(links) != 1:
+        bad.append(f"{p} ({len(links)} footer Sponsored links)")
+        continue
+    attrs = links[0]
+    rel = re.search(r'rel="([^"]*)"', attrs)
+    if not rel or "sponsored" not in rel.group(1).split():
+        bad.append(p + " (rel lacks 'sponsored')")
+    if 'target="_blank"' not in attrs:
+        bad.append(p + ' (target is not "_blank")')
+check(not bad, f"all {len(pages)} generated pages carry exactly one footer Sponsored link with rel containing 'sponsored' and target=\"_blank\""
+      + ("" if not bad else " — bad: " + ", ".join(bad)))
+
+# No popunder / social-bar script markers anywhere in any page's full HTML
+# (the ads.js-only scan above does not cover generated pages).
+bad = []
+for p in pages:
+    html = open(os.path.join(ROOT, p), encoding="utf-8").read().lower()
+    hits = [m for m in ("popunder", "social-bar", "social_bar", "socialbar") if m in html]
+    if hits:
+        bad.append(p + " (" + ", ".join(hits) + ")")
+check(not bad, f"no generated page contains popunder/social-bar script markers in its full HTML"
+      + ("" if not bad else " — bad: " + ", ".join(bad)))
 
 print("\nADS AUDIT " + ("FAILED" if fails else "PASSED") + f" ({len(content_pages)} content pages)")
 sys.exit(1 if fails else 0)
