@@ -453,6 +453,7 @@ def header(current):
     links = "".join(
         f'<a href="{u}"{" aria-current=\"page\"" if u == current else ""}>{t}</a>' for u, t in NAV)
     return f"""<body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
   <div class="wrap header-in">
     <a class="logo" href="/"><span class="logo-mark">{LOGO}</span>ETA Atlas</a>
@@ -574,8 +575,8 @@ def footer(smartlink=' · <a href="https://araplhn.org/4/7284245c19e395cca6f992e
 AD_TOP = '<div class="ad-slot wrap" data-slot="page-top"></div>\n'
 AD_BOT = '<div class="ad-slot wrap" data-slot="page-bottom"></div>\n'
 
-def faq_html(items):
-    return "".join(f'<div class="faq-item"><h3>{q}</h3><p>{a}</p></div>' for q, a in items)
+def faq_html(items, level=3):
+    return "".join(f'<div class="faq-item"><h{level}>{q}</h{level}><p>{a}</p></div>' for q, a in items)
 
 def faq_schema(items):
     data = {"@context": "https://schema.org", "@type": "FAQPage",
@@ -655,7 +656,7 @@ def page_home():
     title = "Do I Need an ETA, ESTA or ETIAS? Free Checker | ETA Atlas"
     desc = "Pick your passport and destination: the exact travel authorisation you need — ETIAS, UK ETA, ESTA, eTA, K-ETA — its official fee, and the one official site."
     body = f"""{header("/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="hero">
   <div class="wrap">
     <p class="eyebrow eyebrow-on-dark">ETA · ESTA · ETIAS · eTA</p>
@@ -810,7 +811,7 @@ def page_systems_index():
     title = "All Travel Authorisations: ETIAS, UK ETA, ESTA, eTA | ETA Atlas"
     desc = "Every travel authorisation in one list: ETIAS, EES, UK ETA, ESTA, Canada eTA, Australia ETA, NZeTA, K-ETA, ETA-IL — status, official fee and validity."
     body = f"""{header("/systems/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>All travel authorisation systems</h1>
   <p class="lede">Nine systems decide whether millions of visa-free travellers can board a plane. Here is each one — what it is, whether it is live, what it officially costs, and how long it lasts. Open any system for the full guide.</p>
@@ -842,7 +843,7 @@ def page_system(s):
     if len(desc) > 160:
         desc = f'{s["name"]} ({s["dest"]}): who needs it, the official fee, validity and the one official site. Checked {CHECKED}.' 
     body = f"""{header("/systems/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/systems/">All systems</a> / {s["name"]}</p>
   <h1>{s["name"]} — {s["dest"]}</h1>
@@ -899,7 +900,7 @@ def page_compare():
     title = "ETIAS vs UK ETA vs ESTA vs eTA Compared | ETA Atlas"
     desc = "Every travel authorisation side by side: ETIAS, UK ETA, ESTA, Canada eTA, Australia ETA, NZeTA, K-ETA, ETA-IL — fees, validity and the official site."
     body = f"""{header("/compare/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>All travel authorisations, compared</h1>
   <p class="lede">The names sound alike and the systems are easy to confuse — that confusion is exactly how copycat sites overcharge. This table is the whole family in one place, at official prices.</p>
@@ -947,7 +948,7 @@ def page_transit():
     title = "Transit Rules — When a Layover Needs an ETA, ESTA or eTA | ETA Atlas"
     desc = "Changing planes in the US, UK, Canada, Australia, New Zealand or Europe? When a layover needs an ESTA, ETA, eTA or transit visa — and when it does not."
     body = f"""{header("/transit/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>Transit: when a layover needs an authorisation</h1>
   <p class="lede">You are not visiting — you are just changing planes. Some countries still want an authorisation before you board; others only care if you cross the border. Here is the rule for each hub, from the official sources behind this site.</p>
@@ -985,7 +986,7 @@ def page_changes():
     title = "What Changed — Travel Authorisation News, Fees & Delays | ETA Atlas"
     desc = "A dated log of every travel authorisation change: ETIAS delays, ESTA and UK ETA fee rises, K-ETA extensions and EES milestones — each with its official source."
     body = f"""{header("/changes/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>What changed</h1>
   <p class="lede">Travel authorisations change constantly — fees rise, launches slip, exemptions get extended. This is the dated, sourced log we keep so the rest of the site never goes quietly stale.</p>
@@ -1009,7 +1010,7 @@ def page_official_links():
     title = "Official Application Sites Only — Avoid ETA & ESTA Scams | ETA Atlas"
     desc = "The one official address for every travel authorisation — UK ETA, ESTA, eTA, Australia ETA, NZeTA, K-ETA, ETA-IL — and how to spot copycat sites."
     body = f"""{header("/official-links/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>Official links — and how to spot a fake</h1>
   <p class="lede">For every system there is exactly one official place to apply. Everything else is a business copying the form and adding its own charge — sometimes four times the real fee. Bookmark this page and apply only from here.</p>
@@ -1042,7 +1043,7 @@ def page_passports_index():
     title = "Travel Authorisations by Passport | ETA Atlas"
     desc = "What 32 passports need for Europe, the UK, the US, Canada, Australia, New Zealand, Korea and Israel — US, UK, German, Australian, Japanese, Indian and more."
     body = f"""{header("/passports/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>What does your passport need?</h1>
   <p class="lede">Every passport page shows the answer for all nine systems at once — what to apply for, what is not needed, and where a full visa is required instead.</p>
@@ -1063,7 +1064,7 @@ def page_passport(p):
     title = f'{p["name"]} Passport: ETA, ESTA & ETIAS Answers | ETA Atlas'
     desc = f'{p["name"]} passport: what you need for Europe, the UK, US, Canada, Australia, NZ, Korea and Israel — official fees and links. Checked {CHECKED}.' 
     body = f"""{header("/passports/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/passports/">By passport</a> / {p["name"]}</p>
   <h1>{p["name"]} passport — your nine answers</h1>
@@ -1093,14 +1094,14 @@ def page_faq():
     title = "ETA, ESTA & ETIAS FAQ — Questions Answered | ETA Atlas"
     desc = "Answers to the questions travellers ask most: Is ETIAS live? What does ESTA cost in 2026? How do I spot a fake application site? Checked 8 December 2026."
     body = f"""{header("/faq/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>Frequently asked questions</h1>
   <p class="lede">The questions travellers ask most about the new authorisation systems — answered in plain words, at official prices.</p>
 </section>
 {AD_TOP}
 <section class="wrap">
-  {faq_html(FAQ_PAGE)}
+  {faq_html(FAQ_PAGE, level=2)}
 </section>
 {AD_BOT}
 </main>
@@ -1112,7 +1113,7 @@ def page_about():
     title = "About ETA Atlas — What This Site Is (and Is Not)"
     desc = "ETA Atlas is an independent, free guide to travel authorisations. We never take applications or charge fees — we send you to the official government site."
     body = f"""{header("/about/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>About ETA Atlas</h1>
 </section>
@@ -1144,7 +1145,7 @@ def page_privacy():
     title = "Privacy — ETA Atlas"
     desc = "ETA Atlas collects no personal data: the checker runs in your browser, there are no accounts and no application forms. Advertising slots are labelled."
     body = f"""{header("/privacy/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>Privacy</h1>
 </section>
@@ -1211,7 +1212,7 @@ def page_tools_index():
     title = "Free Traveller Tools: Schengen, Scam, Passport, Cost | ETA Atlas"
     desc = "Four free tools in your browser: Schengen 90/180 calculator, scam-site checker, passport dates checker and a family trip-cost calculator at official fees."
     body = f"""{header("/tools/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>Free traveller tools</h1>
   <p class="lede">The four checks travellers ask us for most — now as tools, not articles. Each one runs entirely in your browser: nothing you enter is stored or sent anywhere.</p>
@@ -1246,7 +1247,7 @@ def page_tool_schengen():
     title = "Schengen 90/180 Day Calculator — Count Your Days in Europe | ETA Atlas"
     desc = "Free Schengen calculator: enter past trips and a planned trip to see days used, days left and your last legal day under the 90/180 rule — the way EES counts."
     body = f"""{header("/tools/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/tools/">Tools</a> / Schengen calculator</p>
   <h1>Schengen 90/180 day calculator</h1>
@@ -1287,7 +1288,7 @@ def page_tool_scam():
     title = "Is This ETA / ESTA Site a Scam? Free Website Checker | ETA Atlas"
     desc = "Paste any ETA, ESTA, ETIAS or eTA website address for an instant verdict against the official addresses — plus a check of the price you were quoted."
     body = f"""{header("/tools/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/tools/">Tools</a> / Scam checker</p>
   <h1>Is this application site a scam?</h1>
@@ -1328,7 +1329,7 @@ def page_tool_passport():
     title = "Passport Validity Checker — 3 & 6 Month Rules | ETA Atlas"
     desc = "Free passport validity checker: Schengen 3-month + 10-year rule, NZ 3 months, 6-month rules, and stay-only rules for the UK, US, Canada, Australia."
     body = f"""{header("/tools/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/tools/">Tools</a> / Passport dates</p>
   <h1>Passport dates checker</h1>
@@ -1377,7 +1378,7 @@ def page_tool_trip_cost():
     title = "ETA Cost Calculator — Family & Multi-Stop Total | ETA Atlas"
     desc = "Free calculator: total every ETA, ESTA, eTA and NZeTA on your trip for every traveller, at official government fees — per currency, with a checklist."
     body = f"""{header("/tools/")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/tools/">Tools</a> / Trip cost calculator</p>
   <h1>What will your trip's authorisations cost?</h1>
@@ -1430,7 +1431,7 @@ def page_guide_ees_etias():
     title = "EES vs ETIAS: Do You Need Both for Europe? | ETA Atlas"
     desc = "EES is live at Schengen borders and free; ETIAS is not in operation and cannot be bought. Two picks tell you which applies to your passport and trip."
     body = f"""{header("")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/compare/">Compare</a> / EES vs ETIAS</p>
   <h1>EES vs ETIAS — do you need both?</h1>
@@ -1508,7 +1509,7 @@ def page_guide_when():
     title = "How Long Does ETA / ESTA Approval Take? | ETA Atlas"
     desc = "Official processing times for UK ETA, ESTA, Canada eTA, NZeTA, K-ETA and ETA-IL — plus an apply-by date planner for your travel date. Free, no sign-up."
     body = f"""{header("")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/tools/">Tools</a> / When to apply</p>
   <h1>How long does approval take — and when should you apply?</h1>
@@ -1554,7 +1555,7 @@ def page_404():
     title = "Page not found — ETA Atlas"
     desc = "That page does not exist. Check what travel authorisation you need from the ETA Atlas home page."
     body = f"""{header("")}
-<main>
+<main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1>That page took a different flight</h1>
   <p class="lede">The page you asked for does not exist. Start again from the <a href="/">checker</a>, browse <a href="/systems/">all nine systems</a>, or find <a href="/passports/">your passport's page</a>.</p>
