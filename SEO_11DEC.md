@@ -100,3 +100,11 @@ eTA CA$7, ETIAS €20 not in operation).
   9-system scope, owner's call. Facts re-verification against officials was
   done 8 Dec; next dated re-check should confirm K-ETA exemption + ETIAS status.
 - Commit / IndexNow / live verification: recorded below after push.
+
+## Shipped
+- Commit 4137061781826a46493cbbd6cd7c7d80123d408c on main, pushed and
+  ls-remote-verified. Live-verified 200 with new content: /, /tools/trip-cost/,
+  /guides/ees-vs-etias/, /guides/when-to-apply/, /tools/, /compare/,
+  /systems/etias/, /passports/pakistan/, /sitemap.xml (58 URLs).
+- IndexNow: 58 URLs submitted, Bing endpoint HTTP 200 (api.indexnow.org
+  dropped the first connection; retry via bing.com/indexnow succeeded).
