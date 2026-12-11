@@ -9,6 +9,9 @@ Hard signage yellow #FFD500 on pure white, ink black.
   source as the static passport pages, so they never disagree)
 - 9 deep system guides: ETIAS, EES, UK ETA, ESTA, Canada eTA, Australia ETA, NZeTA, K-ETA, ETA-IL
 - 32 passport pages, compare table, dated change log, official-links scam shield
+- Tools: Schengen 90/180, scam-site, passport-dates and family trip-cost calculators;
+  guides: EES vs ETIAS decision, when-to-apply/processing-time planner (11 Dec 2026,
+  see SEO_11DEC.md)
 - Adsterra wired 4 Dec 2026 (site 6251349) in assets/js/ads.js — page-top 728x90 and
   page-bottom 300x250 + Native units; never invent codes
 - Facts verified from official/primary sources on 3 December 2026; every page carries
