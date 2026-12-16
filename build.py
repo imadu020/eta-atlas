@@ -659,9 +659,8 @@ def page_home():
 <main id="main" tabindex="-1">
 <section class="hero">
   <div class="wrap">
-    <p class="eyebrow eyebrow-on-dark">ETA · ESTA · ETIAS · eTA</p>
     <h1>Find out exactly what you need to fly — <span class="hl">one free check.</span></h1>
-    <p class="lede">Governments keep adding online travel permits — ETIAS, UK ETA, ESTA, K-ETA and more — and copycat sites keep overcharging for them. Pick your passport and where you are going below: we show what you actually need, what it officially costs, and the one official address to apply on. One check covers 32 passports and 9 systems — 288 passport-and-destination answers. Free, no sign-up, and we never take applications.</p>
+    <p class="lede">ETIAS, UK ETA, ESTA, K-ETA — every country wants a permit now, and copycat sites overcharge for them. Pick your passport and destination: we show what you need, the official cost, and the one real address to apply on. Free, no sign-up.</p>
     <p class="honesty-note"><strong>Information, not an official source.</strong> ETA Atlas is an independent guide — always confirm on the official site before you apply or book.</p>
     <div class="proof-row" aria-label="What ETA Atlas covers">
       <div class="stat"><span class="stat-n">9</span><span class="stat-l">authorisation systems</span></div>
@@ -1573,7 +1572,7 @@ def fix_ads_html(html, site):
     import re as _re
     # cache-bust loader + stylesheet so the fix reaches returning visitors
     html = _re.sub(r'ads\.js(\?v=[^"\']*)?', 'ads.js?v=adsfix16', html)
-    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=adsfix16', html)
+    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=design16', html)
     if 'ad-slot' not in html:
         return html
     NATIVE = '<div class="ad-slot native-slot" data-slot="native"></div>'
