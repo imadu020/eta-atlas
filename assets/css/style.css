@@ -328,3 +328,8 @@ body:has(.tool-panel) .sticky-cta{display:none}
 .skip-link:focus{left:0}
 
 .faq-item h2{font-size:1.18rem;margin:.3em 0 .2em;letter-spacing:0;line-height:1.3}
+
+/* Ads fix 16 Dec: label only on fill; leaderboard not loaded/shown on phones */
+.ad-label{display:none}
+.ad-slot.filled .ad-label{display:block}
+@media (max-width:760px){.ad-slot[data-slot="page-top"]{display:none}}
