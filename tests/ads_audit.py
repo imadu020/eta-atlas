@@ -2,8 +2,8 @@
 """Ads audit for ETA Atlas — run after `python3 build.py`:  python3 tests/ads_audit.py
 Asserts: real Adsterra keys present in ads.js, no popunder/social-bar code anywhere,
 every content page carries exactly one page-top and one page-bottom slot, and the
-page-bottom unit sits in-content (not page-end) on guides, passport pages, tools
-and the homepage. Also pins the settled Smartlink placement: every generated page
+Native unit sits in-content (before the FAQ/result sections) and the
+page-bottom 300 sits after it, per the settled 16 Dec placement. Also pins the settled Smartlink placement: every generated page
 (incl. 404.html) carries exactly one footer "Sponsored" link with
 rel containing "sponsored" and target="_blank", and no generated page contains
 popunder/social-bar script markers anywhere in its full HTML."""
@@ -22,7 +22,8 @@ for key, label in [("81e09f659a64fb7dacfd7c4f088cc9ff", "728x90 page-top key"),
                    ("5a4fe3b940e517f189c158bbe8fe09be", "300x250 page-bottom key"),
                    ("403a2761c35f060b113af4b6af01aba9", "Native unit key")]:
     check(key in ads, f"ads.js carries the real {label}")
-check("popunder" not in ads.lower() and "social" not in ads.lower(),
+ads_code = re.sub(r"/\*.*?\*/", "", ads, flags=re.S)  # ignore the header comment naming what is absent
+check("popunder" not in ads_code.lower() and "social" not in ads_code.lower(),
       "ads.js has no popunder and no social-bar code")
 check('textContent = "Advertisement"' in ads, "ads.js labels every filled slot 'Advertisement'")
 
@@ -44,17 +45,19 @@ for p in content_pages:
 check(not bad, f"all {len(content_pages)} content pages carry exactly one page-top + one page-bottom slot and load ads.js"
       + ("" if not bad else " — bad: " + ", ".join(bad)))
 
-def bottom_before(path, marker, label):
+def native_before(path, marker, label):
     html = open(os.path.join(ROOT, path), encoding="utf-8").read()
-    check(0 < html.find('data-slot="page-bottom"') < html.find(marker),
-          f"{label}: page-bottom unit sits in-content (before {marker!r})")
+    check(0 < html.find('data-slot="native"') < html.find(marker),
+          f"{label}: Native unit sits in-content (before {marker!r})")
+    check(html.find('data-slot="native"') < html.find('data-slot="page-bottom"'),
+          f"{label}: page-bottom 300 sits after the Native unit")
 
-bottom_before("index.html", "How ETA Atlas works", "homepage")
-bottom_before("systems/uk-eta/index.html", "How to apply", "system guide")
-bottom_before("passports/pakistan/index.html", "</main>", "passport page")
-bottom_before("tools/schengen-calculator/index.html", "Questions about the 90/180 rule", "schengen tool (below results panel)")
-bottom_before("tools/scam-checker/index.html", "Questions about scam sites", "scam tool (below results panel)")
-bottom_before("tools/passport-check/index.html", "Questions about passport validity", "passport-dates tool (below results panel)")
+native_before("index.html", "How ETA Atlas works", "homepage")
+native_before("systems/uk-eta/index.html", "How to apply", "system guide")
+native_before("passports/pakistan/index.html", "Questions for Pakistan passport holders", "passport page")
+native_before("tools/schengen-calculator/index.html", "Questions about the 90/180 rule", "schengen tool (below results panel)")
+native_before("tools/scam-checker/index.html", "Questions about scam sites", "scam tool (below results panel)")
+native_before("tools/passport-check/index.html", "Questions about passport validity", "passport-dates tool (below results panel)")
 
 # Settled Smartlink placement (build.py footer): exactly one footer "Sponsored"
 # link per generated page — all pages incl. 404.html — with rel~sponsored and

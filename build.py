@@ -562,7 +562,7 @@ def footer(smartlink=' · <a href="https://araplhn.org/4/7284245c19e395cca6f992e
 <footer class="site-footer">
   <div class="wrap foot-in">
     <p><strong>ETA Atlas</strong> — every travel authorisation, one check. An independent guide, not a government website. We never take applications and never charge for anything: we show you what you need and send you to the official address.</p>
-    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/tools/">Tools</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/transit/">Transit</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/guides/ees-vs-etias/">EES vs ETIAS</a> · <a href="/guides/when-to-apply/">When to apply</a> · <a href="/tools/trip-cost/">Trip cost</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a>{smartlink}</p>
+    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/tools/">Tools</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/transit/">Transit</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/guides/ees-vs-etias/">EES vs ETIAS</a> · <a href="/guides/when-to-apply/">When to apply</a> · <a href="/tools/trip-cost/">Trip cost</a> · <a href="/do-children-need-their-own-eta-esta/">Children &amp; ETAs</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a>{smartlink}</p>
     <p class="foot-note">Facts checked on {CHECKED}. Entry rules change often — always confirm on the official site before you travel.</p>
   </div>
 </footer>
@@ -574,6 +574,11 @@ def footer(smartlink=' · <a href="https://araplhn.org/4/7284245c19e395cca6f992e
 
 AD_TOP = '<div class="ad-slot wrap" data-slot="page-top"></div>\n'
 AD_BOT = '<div class="ad-slot wrap" data-slot="page-bottom"></div>\n'
+
+def answer_box(text):
+    """Direct-answer block for the first screen: one plain sentence set,
+    built only from facts already published on the page (checked 8 Dec 2026)."""
+    return f'<div class="official-box answer-box"><p><strong>Quick answer:</strong> {text}</p></div>\n'
 
 def faq_html(items, level=3):
     return "".join(f'<div class="faq-item"><h{level}>{q}</h{level}><p>{a}</p></div>' for q, a in items)
@@ -653,8 +658,8 @@ def page_home():
           "official_label": s["official_label"], "visa_url": s["visa_url"]} for s in SYSTEMS]) +
         ";window.MATRIX=" + json.dumps(matrix) + ";window.CODE_LABEL=" + json.dumps(CODE_LABEL) +
         ";window.CODE_CLASS=" + json.dumps(CODE_CLASS) + ";</script>\n")
-    title = "Do I Need an ETA, ESTA or ETIAS? Free Checker | ETA Atlas"
-    desc = "Pick your passport and destination: the exact travel authorisation you need — ETIAS, UK ETA, ESTA, eTA, K-ETA — its official fee, and the one official site."
+    title = "ETA Checker: Do I Need an ETA, ESTA or ETIAS? | ETA Atlas"
+    desc = "Free ETA checker: pick your passport and destination to see if you need ETIAS, UK ETA, ESTA or eTA, the official fee, and the one official site to apply on."
     body = f"""{header("/")}
 <main id="main" tabindex="-1">
 <section class="hero">
@@ -711,6 +716,7 @@ def page_home():
       <p><button type="button" class="btn btn-light" id="my-routes-clear" style="display:none">Clear all saved routes</button></p>
     </div>
     <p class="checker-note">The checker runs entirely in your browser. Your picks are not stored or sent anywhere unless you choose to save a route — and then only on this device.</p>
+    <p class="checker-note"><strong>Popular checks:</strong> <a href="/systems/uk-eta/">UK ETA — £20</a> · <a href="/systems/esta/">ESTA USA — US$40.62</a> · <a href="/systems/etias/">ETIAS — not started</a> · <a href="/systems/canada-eta/">Canada eTA — CA$7</a> · <a href="/passports/pakistan/">Pakistan passport answers</a> · <a href="/tools/scam-checker/">Is that site a scam?</a></p>
   </div>
 </section>
   </div>
@@ -746,6 +752,8 @@ def page_home():
   <div class="guide-strip">
     <a href="/guides/ees-vs-etias/"><strong>EES vs ETIAS — do you need both?</strong><span>One is live at the border, the other does not exist yet. Get your answer in two picks →</span></a>
     <a href="/guides/when-to-apply/"><strong>How long does approval take?</strong><span>Official processing times and your apply-by date for every system →</span></a>
+    <a href="/do-children-need-their-own-eta-esta/"><strong>Do babies need their own ETA or ESTA?</strong><span>Yes — per traveller, per passport. Fees and official links →</span></a>
+    <a href="/transit/"><strong>Only changing planes?</strong><span>When a layover needs an ESTA, ETA or eTA — and when it does not →</span></a>
   </div>
   </div>
 </section>
@@ -822,12 +830,19 @@ def page_systems_index():
     <tbody>{rows}</tbody>
   </table></div>
   <p class="muted">Fees and statuses checked on {CHECKED} against official sources. If a website quotes you a very different price, it is not the government.</p>
+  <h2>Questions about the systems</h2>
+  {faq_html(HOME_FAQ[:3])}
+  <div class="guide-strip">
+    <a href="/#checker"><strong>Which one do you need?</strong><span>Passport + destination, one free check →</span></a>
+    <a href="/compare/"><strong>Compare fees side by side</strong><span>All nine systems in one table →</span></a>
+    <a href="/guides/when-to-apply/"><strong>When should you apply?</strong><span>Processing times and apply-by dates →</span></a>
+  </div>
 </section>
 {AD_BOT}
 </main>
 {footer()}
 """
-    return head(title, desc, "/systems/", web_schema(title, desc, "/systems/") + crumbs_schema([("Home", "/"), ("All Systems", "/systems/")])) + body
+    return head(title, desc, "/systems/", faq_schema(HOME_FAQ[:3]) + web_schema(title, desc, "/systems/") + crumbs_schema([("Home", "/"), ("All Systems", "/systems/")])) + body
 
 def page_system(s):
     steps = "".join(f"<li>{x}</li>" for x in s["steps"])
@@ -835,18 +850,35 @@ def page_system(s):
     others = "".join(
         f'<a class="mini-card" href="/systems/{o["slug"]}/"><strong>{o["name"]}</strong><span>{o["dest"]}</span></a>'
         for o in SYSTEMS if o["slug"] != s["slug"])
-    title = f'{s["name"]} — {s["dest"]}: Who Needs It, Official Fee & How to Apply | ETA Atlas'
-    if len(title) > 70: title = f'{s["name"]} — {s["dest"]}: Fee & Official Site | ETA Atlas'
+    # Query-led titles for the systems travellers search for most; fees are
+    # the checked 8 Dec 2026 official fees already published below.
+    title = {
+        "uk-eta": "UK ETA: Do You Need One? £20 Fee & Official Site | ETA Atlas",
+        "esta": "ESTA USA: Who Needs It? $40.62 Fee & Official Site | ETA Atlas",
+        "etias": "ETIAS Europe: Not Started Yet — €20 Fee, Who Needs It | ETA Atlas",
+        "canada-eta": "Canada eTA: Who Needs It? CA$7 Fee & Official Site | ETA Atlas",
+    }.get(s["slug"], f'{s["name"]} ({s["dest"]}): Who Needs It, Fee & Official Site | ETA Atlas')
+    if len(title) > 68: title = f'{s["name"]} — {s["dest"]}: Fee & Official Site | ETA Atlas'
     fee_short = s["fee"].split("(")[0].strip()
-    desc = f'{s["name"]} ({s["dest"]}): who needs it, official fee {fee_short}, validity, processing time and the one official site. Checked {CHECKED}.'
+    article = "a" if s["slug"] == "uk-eta" else ("an" if s["name"][0] in "AEIOUN" else "a")
+    fee_desc = {"ees": "Free", "nzeta": "NZ$17 by app / NZ$23 online",
+                "australia-eta": "AUD 20"}.get(s["slug"], fee_short)
+    desc = f'Do you need {article} {s["name"]} for {s["dest"]}? Official fee {fee_desc}, valid {s["validity"].split(",")[0].lower()}. Apply only on {s["official_label"]}. Checked {CHECKED}.'
+    if s["slug"] == "ees":
+        desc = f'EES Europe: live at Schengen borders since 10 April 2026, free, nothing to apply for — fingerprints and photo at the border. Checked {CHECKED}.'
     if len(desc) > 160:
-        desc = f'{s["name"]} ({s["dest"]}): who needs it, the official fee, validity and the one official site. Checked {CHECKED}.' 
+        desc = f'{s["name"]} ({s["dest"]}): who needs it, the official fee, validity and the one official site. Checked {CHECKED}.'
+    extra_links = {
+        "etias": '<a href="/guides/ees-vs-etias/"><strong>EES vs ETIAS — do you need both?</strong><span>One is live at the border, the other does not exist yet →</span></a><a href="/tools/schengen-calculator/"><strong>Count your 90/180 days</strong><span>The allowance EES now counts automatically →</span></a>',
+        "ees": '<a href="/guides/ees-vs-etias/"><strong>EES vs ETIAS — do you need both?</strong><span>Border record vs pre-travel authorisation →</span></a><a href="/tools/schengen-calculator/"><strong>Count your 90/180 days</strong><span>Days used, days left, last legal day →</span></a>',
+    }.get(s["slug"], '<a href="/do-children-need-their-own-eta-esta/"><strong>Do babies need their own?</strong><span>Yes — every traveller, every passport →</span></a><a href="/compare/"><strong>Compare all nine systems</strong><span>Fees, validity and official sites side by side →</span></a>')
     body = f"""{header("/systems/")}
 <main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/systems/">All systems</a> / {s["name"]}</p>
   <h1>{s["name"]} — {s["dest"]}</h1>
   <p class="lede">{s["status_line"]}</p>
+  {answer_box(f'{s["status_line"]} Official fee: {s["fee"]}. Valid: {s["validity"]}. Stay: {s["stay"]}.')}
   <div class="official-box">
     <p><strong>Apply only here:</strong> <a href="{s["official"]}" target="_blank" rel="noopener">{s["official_label"]}</a> — run by {s["operator"]}. Every other address is a commercial copy.</p>
   </div>
@@ -871,6 +903,7 @@ def page_system(s):
     <a href="/guides/when-to-apply/"><strong>When should you apply?</strong><span>Official processing times and your apply-by date →</span></a>
     <a href="/transit/"><strong>Only changing planes?</strong><span>Transit and layover rules for every system →</span></a>
     <a href="/tools/scam-checker/"><strong>Is that application site real?</strong><span>Test its address and price for free →</span></a>
+    {extra_links}
   </div>
 {AD_BOT}
   <h2>How to apply</h2>
@@ -920,13 +953,16 @@ def page_compare():
   <div class="guide-strip">
     <a href="/guides/ees-vs-etias/"><strong>EES vs ETIAS — the pair everyone mixes up</strong><span>Border record vs pre-travel authorisation, and which one applies to you →</span></a>
     <a href="/tools/trip-cost/"><strong>Compare the total, not just the fee</strong><span>Family and multi-stop totals at official prices →</span></a>
+    <a href="/do-children-need-their-own-eta-esta/"><strong>Do babies need their own?</strong><span>Yes — per traveller, per passport →</span></a>
   </div>
+  <h2>Questions about comparing systems</h2>
+  {faq_html([HOME_FAQ[1], HOME_FAQ[3], HOME_FAQ[0]])}
 </section>
 {AD_BOT}
 </main>
 {footer()}
 """
-    return head(title, desc, "/compare/", web_schema(title, desc, "/compare/") + crumbs_schema([("Home", "/"), ("Compare", "/compare/")])) + body
+    return head(title, desc, "/compare/", faq_schema([HOME_FAQ[1], HOME_FAQ[3], HOME_FAQ[0]]) + web_schema(title, desc, "/compare/") + crumbs_schema([("Home", "/"), ("Compare", "/compare/")])) + body
 
 TRANSIT_FAQ = [
  ("Do I need an ESTA just to change planes in the US?",
@@ -1028,12 +1064,18 @@ def page_official_links():
     <li><strong>It offers ETIAS today.</strong> ETIAS is not in operation. There is no application to sell, at any price.</li>
     <li><strong>It came from an ad.</strong> Search ads for these terms are dominated by intermediaries. Type the official address yourself, or start from this page.</li>
   </ul>
+  <div class="guide-strip">
+    <a href="/tools/scam-checker/"><strong>Test a site before you pay</strong><span>Paste its address for a free verdict →</span></a>
+    <a href="/systems/etias/"><strong>ETIAS is not open</strong><span>Anyone selling it today is a scam →</span></a>
+  </div>
+  <h2>Questions about official sites</h2>
+  {faq_html(SCAM_FAQ[:3])}
 </section>
 {AD_BOT}
 </main>
 {footer()}
 """
-    return head(title, desc, "/official-links/", web_schema(title, desc, "/official-links/") + crumbs_schema([("Home", "/"), ("Official links", "/official-links/")])) + body
+    return head(title, desc, "/official-links/", faq_schema(SCAM_FAQ[:3]) + web_schema(title, desc, "/official-links/") + crumbs_schema([("Home", "/"), ("Official links", "/official-links/")])) + body
 
 def page_passports_index():
     cards = "".join(
@@ -1051,23 +1093,54 @@ def page_passports_index():
 <section class="wrap">
   <div class="mini-grid">{cards}</div>
   <p class="muted">Travelling on a different passport? The rules follow the passport you travel on, not where you live. Dual citizens: check the passport you will actually use for each trip.</p>
+  <div class="guide-strip">
+    <a href="/passports/pakistan/"><strong>Pakistan passport answers</strong><span>UK, USA, Europe, Canada and more →</span></a>
+    <a href="/tools/passport-check/"><strong>Will your passport dates pass?</strong><span>3-month, 6-month and 10-year rules →</span></a>
+    <a href="/transit/"><strong>Changing planes on the way?</strong><span>Layover rules by hub →</span></a>
+  </div>
+  <h2>Questions by passport</h2>
+  {faq_html([HOME_FAQ[3], HOME_FAQ[4], FAQ_PAGE[8]])}
 </section>
 {AD_BOT}
 </main>
 {footer()}
 """
-    return head(title, desc, "/passports/", web_schema(title, desc, "/passports/") + crumbs_schema([("Home", "/"), ("By passport", "/passports/")])) + body
+    return head(title, desc, "/passports/", faq_schema([HOME_FAQ[3], HOME_FAQ[4], FAQ_PAGE[8]]) + web_schema(title, desc, "/passports/") + crumbs_schema([("Home", "/"), ("By passport", "/passports/")])) + body
 
 def page_passport(p):
     need = [SYS[slug] for slug in [s["slug"] for s in SYSTEMS] if verdict(p, slug)[0] in ("need", "future", "exempt", "conditional")]
-    title = f'{p["name"]} Passport: ETA, ESTA & ETIAS Answers | ETA Atlas'
-    desc = f'{p["name"]} passport: what you need for Europe, the UK, US, Canada, Australia, NZ, Korea and Israel — official fees and links. Checked {CHECKED}.' 
+    title = f'{p["name"]} Passport: UK ETA, ESTA, ETIAS & Visa Answers | ETA Atlas'
+    if len(title) > 68: title = f'{p["name"]} Passport: ETA & Visa Answers | ETA Atlas'
+    desc = f'{p["name"]} passport: ETA or visa for the UK, USA, Europe, Canada, Australia, New Zealand, Korea and Israel — nine answers, official fees. Checked {CHECKED}.'
+    if len(desc) > 160:
+        desc = f'{p["name"]} passport: what you need for Europe, the UK, US, Canada, Australia, NZ, Korea and Israel — official fees and links. Checked {CHECKED}.'
+    # Direct-answer summary + FAQ, generated only from this passport's
+    # existing verdicts below — no new facts.
+    codes = [verdict(p, s["slug"])[0] for s in SYSTEMS]
+    n_apply = codes.count("need")
+    n_visa = codes.count("visa")
+    n_none = codes.count("none") + codes.count("exempt")
+    parts = []
+    if n_apply: parts.append(f'{n_apply} of the nine systems need an application before you fly')
+    if n_visa: parts.append(f'{n_visa} need a full visa instead')
+    if n_none: parts.append(f'{n_none} need nothing')
+    article = "an" if p["name"][0] in "AEIO" else "a"  # United/UAE take "a"
+    summary = (f'On {article} {p["name"]} passport: ' + "; ".join(parts) +
+               '. Every answer, fee and official link is in the table below.')
+    faq = []
+    for slug, q in [("uk-eta", f'Does a {p["name"]} passport need a UK ETA?'),
+                    ("esta", f'Does a {p["name"]} passport need an ESTA for the USA?'),
+                    ("etias", f'Does a {p["name"]} passport need ETIAS for Europe?'),
+                    ("canada-eta", f'Does a {p["name"]} passport need a Canada eTA?')]:
+        _code, head_line, detail = verdict(p, slug)
+        faq.append((q, f'{head_line}. {detail}'))
     body = f"""{header("/passports/")}
 <main id="main" tabindex="-1">
 <section class="wrap page-head">
   <p class="crumb"><a href="/passports/">By passport</a> / {p["name"]}</p>
   <h1>{p["name"]} passport — your nine answers</h1>
   <p class="lede">Travelling on a {p["name"]} passport, here is what each destination's system means for you — what to apply for before you fly, what happens at the border, and where you need a full visa instead.</p>
+  {answer_box(summary)}
 </section>
 {AD_TOP}
 <section class="wrap">
@@ -1081,13 +1154,17 @@ def page_passport(p):
     <a href="/guides/when-to-apply/"><strong>When to apply</strong><span>Processing times and your apply-by date →</span></a>
     <a href="/tools/passport-check/"><strong>Will your passport dates pass?</strong><span>3-month, 6-month and 10-year rules tested →</span></a>
     <a href="/transit/"><strong>Changing planes on the way?</strong><span>Layover rules that catch travellers out →</span></a>
+    <a href="/tools/scam-checker/"><strong>Is that application site real?</strong><span>Test its address and price for free →</span></a>
+    <a href="/do-children-need-their-own-eta-esta/"><strong>Travelling with children?</strong><span>Every traveller needs their own authorisation →</span></a>
   </div>
 {AD_BOT}
+  <h2>Questions for {p["name"]} passport holders</h2>
+  {faq_html(faq)}
 </section>
 </main>
 {footer()}
 """
-    return head(title, desc, f'/passports/{p["slug"]}/', web_schema(title, desc, f'/passports/{p["slug"]}/') + crumbs_schema([("Home", "/"), ("By passport", "/passports/"), (p["name"], f'/passports/{p["slug"]}/')])) + body
+    return head(title, desc, f'/passports/{p["slug"]}/', faq_schema(faq) + web_schema(title, desc, f'/passports/{p["slug"]}/') + crumbs_schema([("Home", "/"), ("By passport", "/passports/"), (p["name"], f'/passports/{p["slug"]}/')])) + body
 
 def page_faq():
     title = "ETA, ESTA & ETIAS FAQ — Questions Answered | ETA Atlas"
@@ -1235,15 +1312,17 @@ def page_tools_index():
     <li><strong>Dates:</strong> a passport can be “in date” and still be refused — Schengen's 10-year issue rule catches travellers every week.</li>
     <li><strong>Totals:</strong> fees are per person and per stop, in different currencies — a family of four on a three-stop trip can owe four separate government charges. The calculator adds them honestly, currency by currency.</li>
   </ul>
+  <h2>Questions about these tools</h2>
+  {faq_html([SCHENGEN_FAQ[4], SCAM_FAQ[2], PASSPORT_FAQ[3]])}
 </section>
 {AD_BOT}
 </main>
 {footer()}
 """
-    return head(title, desc, "/tools/", web_schema(title, desc, "/tools/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/")])) + body
+    return head(title, desc, "/tools/", faq_schema([SCHENGEN_FAQ[4], SCAM_FAQ[2], PASSPORT_FAQ[3]]) + web_schema(title, desc, "/tools/") + crumbs_schema([("Home", "/"), ("Tools", "/tools/")])) + body
 
 def page_tool_schengen():
-    title = "Schengen 90/180 Day Calculator — Count Your Days in Europe | ETA Atlas"
+    title = "Schengen 90/180 Calculator: Days Used & Days Left | ETA Atlas"
     desc = "Free Schengen calculator: enter past trips and a planned trip to see days used, days left and your last legal day under the 90/180 rule — the way EES counts."
     body = f"""{header("/tools/")}
 <main id="main" tabindex="-1">
@@ -1251,6 +1330,7 @@ def page_tool_schengen():
   <p class="crumb"><a href="/tools/">Tools</a> / Schengen calculator</p>
   <h1>Schengen 90/180 day calculator</h1>
   <p class="lede">Non-EU visitors may spend at most <strong>90 days in any 180-day period</strong> across all 29 Schengen countries together. Add your recent trips and the trip you are planning — the calculator counts exactly the way the rule (and now the <a href="/systems/ees/">EES</a>) counts: entry day and exit day both included, window rolling back 180 days from every day of the stay.</p>
+  {answer_box("90 days in any 180-day period, shared across all 29 Schengen countries together — entry day and exit day both count. Add your trips below for your days used, days left and last legal day.")}
 </section>
 {AD_TOP}
 <section class="wrap">
@@ -1269,6 +1349,12 @@ def page_tool_schengen():
     <p class="muted">Do not enter trips made on a residence permit or long-stay (type D) visa — those days are outside the 90/180 rule. Days in Ireland and Cyprus do not count. Runs in your browser; nothing is stored or sent.</p>
   </div>
 {AD_BOT}
+  <div class="guide-strip">
+    <a href="/guides/ees-vs-etias/"><strong>EES vs ETIAS — do you need both?</strong><span>One is live at the border, the other does not exist yet →</span></a>
+    <a href="/systems/etias/"><strong>ETIAS Europe guide</strong><span>Not started — €20 fee when it opens →</span></a>
+    <a href="/tools/passport-check/"><strong>Will your passport dates pass?</strong><span>Schengen 3-month + 10-year rule tested →</span></a>
+    <a href="/transit/"><strong>Changing planes in Europe?</strong><span>Airport transit visa rules →</span></a>
+  </div>
   <h2>Questions about the 90/180 rule</h2>
   {faq_html(SCHENGEN_FAQ)}
   <p class="src">Sources: Schengen Borders Code, Regulation (EU) 2016/399, Article 6, and the European Commission's short-stay calculator manual (home-affairs.ec.europa.eu). Checked on {CHECKED}. This tool is a guide — the border authority's count decides.</p>
@@ -1284,7 +1370,7 @@ def page_tool_scam():
         ("canada-eta", "Canada eTA — official CA$7"), ("australia-eta", "Australia ETA — official AUD 20"),
         ("nzeta", "NZeTA — official NZ$117 by app (most visitors)"), ("k-eta", "K-ETA — official ₩10,000"),
         ("eta-il", "ETA-IL — official ₪25"), ("etias", "ETIAS — NOT OPEN (any price is a scam)")])
-    title = "Is This ETA / ESTA Site a Scam? Free Website Checker | ETA Atlas"
+    title = "Is This ETA or ESTA Site a Scam? Free Checker | ETA Atlas"
     desc = "Paste any ETA, ESTA, ETIAS or eTA website address for an instant verdict against the official addresses — plus a check of the price you were quoted."
     body = f"""{header("/tools/")}
 <main id="main" tabindex="-1">
@@ -1292,6 +1378,7 @@ def page_tool_scam():
   <p class="crumb"><a href="/tools/">Tools</a> / Scam checker</p>
   <h1>Is this application site a scam?</h1>
   <p class="lede">Copycat sites imitate the official forms and charge up to eight times the real fee — and right now they are selling an ETIAS that does not exist. Paste the address of the site you are looking at. We test it against the official addresses for all nine systems — Australia's ETA is app-only, so there is no official website for it — and the tricks copycats use. The check runs in your browser; the address is never sent to us.</p>
+  {answer_box("Official sites only: esta.cbp.dhs.gov (ESTA, US$40.62), gov.uk (UK ETA, £20), canada.ca (eTA, CA$7). ETIAS is not open — anyone selling it today is a scam. Paste the address below for a verdict.")}
 </section>
 {AD_TOP}
 <section class="wrap">
@@ -1311,6 +1398,12 @@ def page_tool_scam():
     <div id="sc-price-result" aria-live="polite"></div>
   </div>
 {AD_BOT}
+  <div class="guide-strip">
+    <a href="/official-links/"><strong>Official links only</strong><span>The one real address for every system →</span></a>
+    <a href="/systems/uk-eta/"><strong>UK ETA guide</strong><span>£20 on gov.uk — who needs one →</span></a>
+    <a href="/systems/esta/"><strong>ESTA USA guide</strong><span>US$40.62 on esta.cbp.dhs.gov →</span></a>
+    <a href="/tools/trip-cost/"><strong>What should your trip cost?</strong><span>Family totals at official fees →</span></a>
+  </div>
   <h2>Questions about scam sites</h2>
   {faq_html(SCAM_FAQ)}
   <p class="src">Sources: the official addresses and fees published on this site's <a href="/official-links/">official links</a> page; GOV.UK's warning on imitating websites; a November 2026 scan of UK ETA search ads and permit sites by OCODATA. Checked on {CHECKED}.</p>
@@ -1325,7 +1418,7 @@ def page_tool_passport():
         ("schengen", "Europe — Schengen area (29 countries)"), ("uk", "United Kingdom"),
         ("us", "United States"), ("canada", "Canada"), ("australia", "Australia"),
         ("nz", "New Zealand"), ("korea", "South Korea"), ("israel", "Israel")])
-    title = "Passport Validity Checker — 3 & 6 Month Rules | ETA Atlas"
+    title = "Passport Validity Checker: 3-Month & 6-Month Rules | ETA Atlas"
     desc = "Free passport validity checker: Schengen 3-month + 10-year rule, NZ 3 months, 6-month rules, and stay-only rules for the UK, US, Canada, Australia."
     body = f"""{header("/tools/")}
 <main id="main" tabindex="-1">
@@ -1333,6 +1426,7 @@ def page_tool_passport():
   <p class="crumb"><a href="/tools/">Tools</a> / Passport dates</p>
   <h1>Passport dates checker</h1>
   <p class="lede">An unexpired passport can still be refused: Schengen wants it valid 3 months beyond your departure <em>and</em> issued within the last 10 years; other destinations want 6 months, 3 months, or simply cover for your stay. Enter the dates printed in your passport and your trip — we apply your destination's actual rule. Everything runs in your browser.</p>
+  {answer_box("Schengen: valid 3 months beyond departure and issued within 10 years. New Zealand: 3 months. South Korea and Israel: 6-month guidance. UK, US, Canada and Australia: cover for your stay. Enter your dates below.")}
 </section>
 {AD_TOP}
 <section class="wrap">
@@ -1347,6 +1441,12 @@ def page_tool_passport():
     <div id="pp-result" aria-live="polite"></div>
   </div>
 {AD_BOT}
+  <div class="guide-strip">
+    <a href="/#checker"><strong>Check what you need to fly</strong><span>Passport + destination, one free check →</span></a>
+    <a href="/passports/"><strong>Answers by passport</strong><span>All nine systems for your passport →</span></a>
+    <a href="/guides/when-to-apply/"><strong>When should you apply?</strong><span>Processing times and apply-by dates →</span></a>
+    <a href="/tools/schengen-calculator/"><strong>Count your Schengen days</strong><span>90/180 days used and left →</span></a>
+  </div>
   <h2>Questions about passport validity</h2>
   {faq_html(PASSPORT_FAQ)}
   <p class="src">Sources: Schengen Borders Code, Regulation (EU) 2016/399, Article 6 and Your Europe; Immigration New Zealand; GOV.UK; US CBP; IRCC; Australian Department of Home Affairs; Korea Immigration Service and Israel PIBA guidance. Checked on {CHECKED}. General information, not immigration advice — confirm on the official site before you book.</p>
@@ -1374,7 +1474,7 @@ def page_tool_trip_cost():
         f'<label class="tc-stop"><input type="checkbox" name="tc-system" value="{x["slug"]}">'
         f'<span><strong>{x["name"]}</strong> — {x["dest"]}<br><span class="muted">Official fee: {x["fee"]}</span></span></label>'
         for x in SYSTEMS)
-    title = "ETA Cost Calculator — Family & Multi-Stop Total | ETA Atlas"
+    title = "ETA Cost Calculator: Family Total at Official Fees | ETA Atlas"
     desc = "Free calculator: total every ETA, ESTA, eTA and NZeTA on your trip for every traveller, at official government fees — per currency, with a checklist."
     body = f"""{header("/tools/")}
 <main id="main" tabindex="-1">
@@ -1383,6 +1483,7 @@ def page_tool_trip_cost():
   <h1>What will your trip's authorisations cost?</h1>
   <p class="lede">Fees are <strong>per person and per stop</strong> — a family crossing three systems can owe twelve separate government charges, in three currencies. Tick every stop on your trip, enter your travellers, and get the total at <strong>official fees only</strong>. If a website quotes you much more, it is a middleman. Everything runs in your browser.</p>
   <p class="honesty-note" style="background:var(--tint-2);color:var(--ink)"><strong>Information, not an official source.</strong> ETA Atlas is an independent guide — always confirm on the official site before you pay. Not sure which stops you need? <a href="/#checker">Run the free checker first</a>.</p>
+  {answer_box("Every authorisation is charged per person, babies included — a family of four pays four UK ETAs (£80), four ESTAs (US$162.48) or four Canada eTAs (CA$28). Tick your stops below for your total at official fees.")}
 </section>
 {AD_TOP}
 <section class="wrap">
@@ -1403,6 +1504,12 @@ def page_tool_trip_cost():
     <div id="tc-result" aria-live="polite"></div>
   </div>
 {AD_BOT}
+  <div class="guide-strip">
+    <a href="/do-children-need-their-own-eta-esta/"><strong>Do babies need their own?</strong><span>Yes — per traveller, per passport →</span></a>
+    <a href="/compare/"><strong>Compare all nine systems</strong><span>Fees and validity side by side →</span></a>
+    <a href="/tools/scam-checker/"><strong>Quoted more than this?</strong><span>Test that site and price for free →</span></a>
+    <a href="/guides/when-to-apply/"><strong>When should you apply?</strong><span>Apply-by dates for every system →</span></a>
+  </div>
   <h2>Questions about authorisation costs</h2>
   {faq_html(TRIP_COST_FAQ)}
   <p class="src">Fees are the official fees published on each system guide on this site, checked on {CHECKED} against official sources. General information only — the fee on the official site on the day you apply is the one that counts. Apply only via the <a href="/official-links/">official links</a>.</p>
@@ -1435,6 +1542,7 @@ def page_guide_ees_etias():
   <p class="crumb"><a href="/compare/">Compare</a> / EES vs ETIAS</p>
   <h1>EES vs ETIAS — do you need both?</h1>
   <p class="lede">They sound alike, they were built together, and travellers mix them up constantly — which is exactly how copycat sites sell an ETIAS that does not exist. The short answer: <strong>EES is live and free at the Schengen border; ETIAS has not started and nobody can apply.</strong> Pick your situation for your exact answer.</p>
+  {answer_box("EES: live since 10 April 2026, free, fingerprints and photo at the Schengen border — nothing to apply for. ETIAS: not in operation, no launch date announced, €20 when it opens. Nobody can sell you either one today.")}
 </section>
 {AD_TOP}
 <section class="wrap">
@@ -1477,6 +1585,11 @@ def page_guide_ees_etias():
     <a href="/tools/schengen-calculator/"><strong>Count your 90/180 days</strong><span>The allowance EES now counts automatically →</span></a>
     <a href="/tools/scam-checker/"><strong>Sold an ETIAS already?</strong><span>Test that site's address for free →</span></a>
   </div>
+  <div class="guide-strip">
+    <a href="/transit/"><strong>Changing planes in Europe?</strong><span>When a layover needs a transit visa →</span></a>
+    <a href="/tools/passport-check/"><strong>Will your passport dates pass?</strong><span>3-month + 10-year Schengen rule →</span></a>
+    <a href="/do-children-need-their-own-eta-esta/"><strong>Travelling with children?</strong><span>Every traveller needs their own authorisation →</span></a>
+  </div>
   <h2>Questions about EES and ETIAS</h2>
   {faq_html(EES_ETIAS_FAQ)}
   <p class="src">Sources: European Commission EES and ETIAS pages (travel-europe.europa.eu), as published on this site's <a href="/systems/ees/">EES</a> and <a href="/systems/etias/">ETIAS</a> guides. Checked on {CHECKED}. General information only, not immigration advice — confirm on the official site before you travel.</p>
@@ -1513,6 +1626,7 @@ def page_guide_when():
   <p class="crumb"><a href="/tools/">Tools</a> / When to apply</p>
   <h1>How long does approval take — and when should you apply?</h1>
   <p class="lede">Most authorisations are approved in minutes. The ones that are not can take days — and the airline checks before boarding. Pick your system and travel date: we show the <strong>official processing guidance</strong> and, where the government publishes a lead time, <strong>your apply-by date</strong>. No lead time published? We say so instead of inventing one.</p>
+  {answer_box("UK ETA: usually minutes, apply at least 3 working days ahead. ESTA: usually minutes, apply at least 72 hours before departure. Canada eTA: most approved by email within minutes. Pick your system and date below for your apply-by date.")}
 </section>
 {AD_TOP}
 <section class="wrap">
@@ -1537,6 +1651,11 @@ def page_guide_when():
     <a href="/tools/trip-cost/"><strong>What will it all cost?</strong><span>Family and multi-stop totals at official fees →</span></a>
     <a href="/official-links/"><strong>Apply only on the official site</strong><span>The one real address for every system →</span></a>
   </div>
+  <div class="guide-strip">
+    <a href="/tools/scam-checker/"><strong>Is that application site real?</strong><span>Test its address and price for free →</span></a>
+    <a href="/do-children-need-their-own-eta-esta/"><strong>Do babies need their own?</strong><span>Yes — apply for every traveller →</span></a>
+    <a href="/tools/passport-check/"><strong>Will your passport dates pass?</strong><span>Check before you apply →</span></a>
+  </div>
   <h2>Questions about timing</h2>
   {faq_html(WHEN_FAQ)}
   <p class="src">Processing guidance is the official guidance published on each system guide on this site, checked on {CHECKED}. General information only — confirm on the official site before you book or apply.</p>
@@ -1549,6 +1668,66 @@ def page_guide_when():
         '<script src="/assets/js/apply-by.js" defer></script>\n' + \
         '<script src="/assets/js/guides.js" defer></script>\n'
     return head(title, desc, "/guides/when-to-apply/", extra) + body
+
+CHILDREN_FAQ = [
+ ("Do babies need their own ESTA or ETA?",
+  "Yes. Authorisations are per traveller and linked to each person's own passport, including babies and children."),
+ ("Do I need ETIAS right now? When does ETIAS start?",
+  "ETIAS is not live yet — there is nothing to apply for or pay. Any site selling ETIAS applications today is a scam. We date every status change."),
+ ("How much does ESTA cost?",
+  "US$40.62 on the official site, checked 8 December 2026. Sites charging more are not the official application."),
+ ("What is the difference between ETA, ESTA and ETIAS?",
+  "ESTA is the USA system, UK ETA is Britain's, and ETIAS is Europe's planned system, not yet live. Our comparison page lines up fee, validity and status."),
+]
+
+def page_children():
+    # Brought into the generator 17 Dec 2026 (was hand-built 12 Dec, so a
+    # rebuild dropped it from the sitemap and it carried no ad slots).
+    # Content and fees unchanged — checked 8 December 2026.
+    title = "Do Babies & Children Need Their Own ETA or ESTA? | ETA Atlas"
+    desc = "Yes — babies and children need their own ETA, ESTA, UK ETA or eTA, per traveller. Official fees, ETIAS status and official links. Checked 8 December 2026."
+    body = f"""{header("")}
+<main id="main" tabindex="-1">
+<section class="wrap page-head">
+  <p class="crumb"><a href="/">Home</a> / Children &amp; ETAs</p>
+  <h1>Do babies and children need their own ETA or ESTA?</h1>
+  <p class="lede">Yes. Travel authorisations are issued per person, linked to each traveller's own passport — babies included. A parent's approved ESTA or UK ETA does not cover their child.</p>
+  {answer_box("Every traveller needs their own authorisation, whatever their age — ESTA US$40.62, UK ETA £20, Canada eTA CA$7, each per person. ETIAS is not started: there is nothing to apply for today.")}
+</section>
+{AD_TOP}
+<section class="wrap">
+  <h2>Per person, per passport</h2>
+  <p>ESTA (USA), UK ETA, Canada eTA, Australia ETA, NZeTA and K-ETA are all individual authorisations. Every traveller, whatever their age, needs their own passport and their own approval before boarding. Airlines check each passenger, so a missing child authorisation stops the family at check-in, not at the border.</p>
+  <h2>What it costs — official fees, checked {CHECKED}</h2>
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>System</th><th>Official fee</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><a href="/systems/esta/">ESTA (USA)</a></td><td>US$40.62</td><td>Live</td></tr>
+      <tr><td><a href="/systems/uk-eta/">UK ETA</a></td><td>£20</td><td>Live, enforced</td></tr>
+      <tr><td><a href="/systems/canada-eta/">Canada eTA</a></td><td>CA$7</td><td>Live</td></tr>
+      <tr><td><a href="/systems/etias/">ETIAS (Europe)</a></td><td>€20 planned</td><td>Not started — nothing to apply for</td></tr>
+    </tbody>
+  </table></div>
+  <p>Fees are per traveller, children included, unless the official system says otherwise. Always apply only on the address listed in our <a href="/official-links/">official links</a> — copycat sites charge multiples of these fees.</p>
+  <h2>Travelling as a family</h2>
+  <p>Use the <a href="/#checker">group check on our homepage</a> to run every family passport against one destination together, total the fees in the <a href="/tools/trip-cost/">trip cost calculator</a>, then compare systems on the <a href="/compare/">comparison page</a>. ETIAS is not live: any site selling an "ETIAS application" today is a scam.</p>
+  <div class="guide-strip">
+    <a href="/tools/trip-cost/"><strong>Family total at official fees</strong><span>Every stop, every traveller →</span></a>
+    <a href="/guides/when-to-apply/"><strong>When should you apply?</strong><span>Apply-by dates for every system →</span></a>
+    <a href="/tools/scam-checker/"><strong>Is that site real?</strong><span>Test its address and price for free →</span></a>
+    <a href="/changes/"><strong>What changed</strong><span>Dated, sourced fee and status changes →</span></a>
+  </div>
+{AD_BOT}
+  <h2>Questions, answered</h2>
+  {faq_html(CHILDREN_FAQ)}
+  <p class="src">Fees checked on {CHECKED} against official sources. General information only, not immigration advice — confirm on the official site before you travel.</p>
+</section>
+</main>
+{footer()}
+"""
+    extra = faq_schema(CHILDREN_FAQ) + web_schema(title, desc, "/do-children-need-their-own-eta-esta/") + \
+        crumbs_schema([("Home", "/"), ("Children & ETAs", "/do-children-need-their-own-eta-esta/")])
+    return head(title, desc, "/do-children-need-their-own-eta-esta/", extra) + body
 
 def page_404():
     title = "Page not found — ETA Atlas"
@@ -1572,7 +1751,7 @@ def fix_ads_html(html, site):
     import re as _re
     # cache-bust loader + stylesheet so the fix reaches returning visitors
     html = _re.sub(r'ads\.js(\?v=[^"\']*)?', 'ads.js?v=adsfix16', html)
-    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=design16', html)
+    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=answer17dec', html)
     if 'ad-slot' not in html:
         return html
     NATIVE = '<div class="ad-slot native-slot" data-slot="native"></div>'
@@ -1776,6 +1955,7 @@ def main():
     emit("tools/trip-cost/index.html", page_tool_trip_cost(), "/tools/trip-cost/")
     emit("guides/ees-vs-etias/index.html", page_guide_ees_etias(), "/guides/ees-vs-etias/")
     emit("guides/when-to-apply/index.html", page_guide_when(), "/guides/when-to-apply/")
+    emit("do-children-need-their-own-eta-esta/index.html", page_children(), "/do-children-need-their-own-eta-esta/")
     emit("compare/index.html", page_compare(), "/compare/")
     emit("transit/index.html", page_transit(), "/transit/")
     emit("changes/index.html", page_changes(), "/changes/")
