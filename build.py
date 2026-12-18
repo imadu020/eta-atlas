@@ -450,8 +450,8 @@ def head(title, desc, path, extra="", robots="index, follow", canonical=True):
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=rounded18">
 {extra}</head>
 """
 
@@ -1846,7 +1846,7 @@ def fix_ads_html(html, site):
     import re as _re
     # cache-bust loader + stylesheet so the fix reaches returning visitors
     html = _re.sub(r'ads\.js(\?v=[^"\']*)?', 'ads.js?v=adsfix16', html)
-    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=answer17dec', html)
+    html = _re.sub(r'style\.css(\?v=[^"\']*)?', 'style.css?v=rounded18', html)
     if 'ad-slot' not in html:
         return html
     NATIVE = '<div class="ad-slot native-slot" data-slot="native"></div>'

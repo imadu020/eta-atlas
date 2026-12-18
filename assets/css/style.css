@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap");
 /* ETA Atlas — hard signage yellow #FFD500 on pure white, ink black. */
 :root{--accent:#FFD500;--brand:#FFD500;--brand-deep:#111111;--brand-ink:#111111;--ink:#111;--muted:#555;
 --tint-1:color-mix(in srgb,#FFD500 7%,#fff);--tint-2:color-mix(in srgb,#FFD500 14%,#fff);--tint-3:color-mix(in srgb,#FFD500 26%,#fff);
@@ -353,3 +354,8 @@ body:has(.tool-panel) .sticky-cta{display:none}
 /* Quick-answer block (17 Dec 2026): direct answer in the first screen */
 .answer-box{border-left:10px solid var(--accent);background:#fff8cc}
 .answer-box p{font-size:1.02rem;line-height:1.55}
+
+/* rounded18: Nunito ExtraBold headings/logo, sentence-case eyebrows (Imad 18 Dec) */
+h1,h2,h3,.logo,.brand,.site-title,.nav-logo,.hero-title,.card h3{font-family:"Nunito","Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.12}
+h1 span,h2 span{color:inherit;background:none;-webkit-background-clip:initial;background-clip:initial;-webkit-text-fill-color:currentColor}
+[class*="eyebrow"],[class*="kicker"]{font-family:"Nunito","Source Sans 3",system-ui,sans-serif;font-weight:700;text-transform:none;letter-spacing:.01em;font-style:normal}
