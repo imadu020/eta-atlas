@@ -9,6 +9,8 @@ Hard signage yellow #FFD500 on pure white, ink black.
   source as the static passport pages, so they never disagree)
 - 9 deep system guides: ETIAS, EES, UK ETA, ESTA, Canada eTA, Australia ETA, NZeTA, K-ETA, ETA-IL
 - 32 passport pages, compare table, dated change log, official-links scam shield
+- Rescue guide: what happens if you travel without an ETA/ESTA (denied-boarding
+  picker + copyable checklist) — https://eta-atlas.pages.dev/what-happens-if-you-travel-without-an-eta/
 - Tools: Schengen 90/180, scam-site, passport-dates and family trip-cost calculators;
   guides: EES vs ETIAS decision, when-to-apply/processing-time planner (11 Dec 2026,
   see SEO_11DEC.md)

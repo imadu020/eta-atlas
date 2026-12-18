@@ -40,7 +40,7 @@ SYSTEMS = [
       visa_url="https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en",
       region="Schengen area + Cyprus",
       status="Not in operation", live=False,
-      status_line="Not started. ETIAS is not in operation and no launch date has been announced; the EU will confirm the start date several months in advance.",
+      status_line="Not started. ETIAS is not in operation and no launch date has been announced; the European Commission's current plan (1 December 2026) is operation in Q2 2027, and the EU will confirm the exact start date several months in advance. Checked 18 December 2026.",
       fee="€20 (free for under-18s and over-70s)", validity="3 years, or until your passport expires",
       stay="Up to 90 days in any 180-day period", processing="Not open yet — nobody can apply today",
       official="https://travel-europe.europa.eu/etias", official_label="travel-europe.europa.eu",
@@ -357,6 +357,12 @@ def verdict(p, slug):
 
 # ---------------------------------------------------------------- changes log
 CHANGES = [
+ ("18 December 2026", "ETIAS: Commission plan now Q2 2027, still not in operation",
+  "The European Commission's 1 December 2026 communication puts ETIAS entry into operation in the second quarter of 2027; eu-LISA's 4 December update says work continues towards 2027 subject to preconditions. No exact start date is set, no applications are collected, and anyone selling an ETIAS today is not official.",
+  "European Commission communication 1 Dec 2026; eu-LISA update 4 Dec 2026; official ETIAS portal, checked 18 December 2026"),
+ ("December 2026", "UK transit without an ETA: refusal now the usual outcome",
+  "Revised Home Office transit guidance (version 10.0, December 2026) tells border officers that a traveller who needs an ETA, arrives without one and must pass UK border control to connect will normally be refused entry — an onward flight about to leave is not by itself enough. Airside transit without crossing border control still needs no ETA.",
+  "UK Home Office transit guidance v10.0, December 2026, reported 12–13 December 2026"),
  ("12 November 2026", "New Zealand suspends Kuwait's visa waiver until February 2027",
   "Kuwaiti citizens temporarily lost visa-waiver travel to New Zealand from 23:59 on 12 November 2026 until 23:59 on 11 February 2027 (NZDT). In that window Kuwaiti visitors need a Visitor visa instead of an NZeTA.",
   "Immigration New Zealand"),
@@ -562,7 +568,7 @@ def footer(smartlink=' · <a href="https://araplhn.org/4/7284245c19e395cca6f992e
 <footer class="site-footer">
   <div class="wrap foot-in">
     <p><strong>ETA Atlas</strong> — every travel authorisation, one check. An independent guide, not a government website. We never take applications and never charge for anything: we show you what you need and send you to the official address.</p>
-    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/tools/">Tools</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/transit/">Transit</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/guides/ees-vs-etias/">EES vs ETIAS</a> · <a href="/guides/when-to-apply/">When to apply</a> · <a href="/tools/trip-cost/">Trip cost</a> · <a href="/do-children-need-their-own-eta-esta/">Children &amp; ETAs</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a>{smartlink}</p>
+    <p class="foot-links"><a href="/systems/">All systems</a> · <a href="/tools/">Tools</a> · <a href="/compare/">Compare</a> · <a href="/passports/">By passport</a> · <a href="/transit/">Transit</a> · <a href="/changes/">What changed</a> · <a href="/official-links/">Official links</a> · <a href="/guides/ees-vs-etias/">EES vs ETIAS</a> · <a href="/guides/when-to-apply/">When to apply</a> · <a href="/tools/trip-cost/">Trip cost</a> · <a href="/do-children-need-their-own-eta-esta/">Children &amp; ETAs</a> · <a href="/what-happens-if-you-travel-without-an-eta/">Travel without an ETA?</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a>{smartlink}</p>
     <p class="foot-note">Facts checked on {CHECKED}. Entry rules change often — always confirm on the official site before you travel.</p>
   </div>
 </footer>
@@ -1729,6 +1735,95 @@ def page_children():
         crumbs_schema([("Home", "/"), ("Children & ETAs", "/do-children-need-their-own-eta-esta/")])
     return head(title, desc, "/do-children-need-their-own-eta-esta/", extra) + body
 
+
+WITHOUT_FAQ = [
+ ("Can I apply for an ETA or ESTA at the airport?",
+  "You can submit the application from your phone, but there is no airport desk and no guaranteed instant decision. UK ETA decisions usually come in minutes but GOV.UK advises allowing 3 working days; ESTA guidance is to apply at least 72 hours ahead. If the decision has not arrived, the airline cannot board you."),
+ ("Will the airline refund me if I am denied boarding for a missing ETA?",
+  "Usually not automatically — denied boarding for missing travel documents is treated as the passenger's responsibility, so the fare rules of your ticket decide. Ask the airline about rebooking to a later flight once your authorisation is approved; some will move you for a fee or free, but none must."),
+ ("My ETA or ESTA was refused. Can I still travel?",
+  "Not on that authorisation. A refusal means you need the regular visa route for that country (for example a UK visitor visa or a US B1/B2 visa), which takes weeks, not minutes. Do not book non-refundable travel until the visa is granted."),
+ ("Do I need ETIAS to travel to Europe right now?",
+  "No. ETIAS is not in operation, no applications are collected, and the European Commission's current plan is operation in Q2 2027 (checked 18 December 2026). Anyone charging you for an ETIAS today is not official."),
+]
+
+def page_without_eta():
+    # Fleet-push slot 35, 18 Dec 2026. Mined question Q6 (medium): only a
+    # one-line FAQ answer existed. Facts reuse SYSTEMS data (checked
+    # 8 Dec 2026) + UK enforcement/transit guidance and ETIAS status
+    # re-checked 18 Dec 2026. Information only, not immigration advice.
+    title = "What Happens If You Travel Without an ETA or ESTA?"
+    desc = "No ETA or ESTA means no boarding: airlines check before departure. Pick your destination and situation for honest rescue steps. Checked 18 Dec 2026."
+    rows = ""
+    for sy in SYSTEMS:
+        rows += (f'<tr><td><a href="/systems/{sy["slug"]}/">{sy["name"]}</a></td>'
+                 f'<td>{sy["dest"]}</td><td>{sy["status"]}</td>'
+                 f'<td>{sy["fee"]}</td><td>{sy["processing"]}</td>'
+                 f'<td><a href="{sy["official"]}" rel="noopener">{sy["official_label"]}</a></td></tr>\n')
+    data = json.dumps([dict(slug=sy["slug"], name=sy["name"], dest=sy["dest"],
+                            live=sy["live"], fee=sy["fee"],
+                            processing=sy["processing"],
+                            official=sy["official"],
+                            official_label=sy["official_label"],
+                            visa_url=sy.get("visa_url","")) for sy in SYSTEMS])
+    opts = "".join(f'<option value="{sy["slug"]}">{sy["dest_label"]}</option>' for sy in SYSTEMS)
+    body = f"""{header("")}
+<main id="main" tabindex="-1">
+<section class="wrap page-head">
+  <p class="crumb"><a href="/">Home</a> / Travel without an ETA?</p>
+  <h1>What happens if you travel without an ETA or ESTA?</h1>
+  <p class="lede">You do not reach the border to argue your case. For every live system, the airline checks your authorisation before departure and must refuse boarding without it — the UK calls it “no permission, no travel” and has enforced it since 25 February 2026.</p>
+  {answer_box("No approved authorisation = no boarding. There is no visa-on-arrival fix and check-in staff cannot override the system. Apply only on the official site, allow the full official processing time, and rebook if the decision will not land before your flight. ETIAS is the exception: it is not in operation, so Europe needs nothing today.")}
+</section>
+{AD_TOP}
+<section class="wrap">
+  <h2>Your situation, honestly</h2>
+  <p>Pick where you are going and where you are in the trip. The answer uses the same official fees and processing guidance as our system guides — nothing is sent anywhere; this runs on your device.</p>
+  <div class="tool-card">
+    <label for="wo-system">Destination system</label>
+    <select id="wo-system">{opts}</select>
+    <label for="wo-stage">Your situation</label>
+    <select id="wo-stage">
+      <option value="not-applied">I have not applied yet and my flight is soon</option>
+      <option value="airport">I am at the airport / check-in refused me</option>
+      <option value="transit">I am only connecting / in transit</option>
+      <option value="refused">My application was refused or is still pending</option>
+    </select>
+    <div id="wo-result" aria-live="polite"></div>
+    <button type="button" id="wo-copy">Copy my rescue checklist</button>
+    <p class="src" id="wo-copied" aria-live="polite"></p>
+  </div>
+  <p class="trust-strip">Free · No sign-up · Runs on your device · We never take applications or payments</p>
+  <h2>Why the airline, not the border, stops you</h2>
+  <p>Carriers are fined for carrying improperly documented passengers, so the check happens at check-in against the government system linked to your passport number. That is why a screenshot, a payment receipt, or a pending application does not get you on the plane — only an approved authorisation on the passport you are travelling with. It is also why a renewed passport means a brand-new application: the old approval stays linked to the old number.</p>
+  <h2>Every system at a glance — checked {CHECKED}, ETIAS/UK transit re-checked 18 December 2026</h2>
+  <div class="table-scroll"><table class="data-table">
+    <thead><tr><th>System</th><th>Destination</th><th>Status</th><th>Official fee</th><th>Official processing guidance</th><th>Only official address</th></tr></thead>
+    <tbody>
+{rows}    </tbody>
+  </table></div>
+  <h2>The honest limits</h2>
+  <p>We cannot speed up a government decision, override an airline, or tell you whether a refusal can be overturned — nobody honest can. What we can do is stop the two expensive mistakes: paying a copycat site (test it in our <a href="/tools/scam-checker/">scam checker</a>) and applying too late (use the <a href="/guides/when-to-apply/">when-to-apply planner</a>). Travelling with family? <a href="/do-children-need-their-own-eta-esta/">Every child needs their own authorisation too</a>. Connecting through another country? Check the <a href="/transit/">transit rules</a> — under December 2026 UK guidance, a landside connection without an ETA now normally ends in refused entry.</p>
+  <div class="guide-strip">
+    <a href="/#checker"><strong>Check what you need</strong><span>Passport × destination, free →</span></a>
+    <a href="/guides/when-to-apply/"><strong>When should you apply?</strong><span>Apply-by dates for every system →</span></a>
+    <a href="/official-links/"><strong>Official links only</strong><span>The one real address per system →</span></a>
+    <a href="/changes/"><strong>What changed</strong><span>Dated, sourced fee and status changes →</span></a>
+  </div>
+{AD_BOT}
+  <h2>Questions, answered</h2>
+  {faq_html(WITHOUT_FAQ)}
+  <p class="src">General information only, not immigration advice. UK enforcement and transit guidance: UK Home Office (enforcement since 25 February 2026; transit guidance v10.0, December 2026). ETIAS status: European Commission communication 1 December 2026 and the official ETIAS portal, checked 18 December 2026. Confirm on the official site before you travel.</p>
+</section>
+</main>
+{footer()}
+<script>window.WITHOUT_ETA_DATA = {data};</script>
+"""
+    extra = faq_schema(WITHOUT_FAQ) + web_schema(title, desc, "/what-happens-if-you-travel-without-an-eta/") + \
+        crumbs_schema([("Home", "/"), ("Travel without an ETA?", "/what-happens-if-you-travel-without-an-eta/")]) + \
+        '<script src="/assets/js/without-eta.js" defer></script>\n'
+    return head(title, desc, "/what-happens-if-you-travel-without-an-eta/", extra) + body
+
 def page_404():
     title = "Page not found — ETA Atlas"
     desc = "That page does not exist. Check what travel authorisation you need from the ETA Atlas home page."
@@ -1956,6 +2051,7 @@ def main():
     emit("guides/ees-vs-etias/index.html", page_guide_ees_etias(), "/guides/ees-vs-etias/")
     emit("guides/when-to-apply/index.html", page_guide_when(), "/guides/when-to-apply/")
     emit("do-children-need-their-own-eta-esta/index.html", page_children(), "/do-children-need-their-own-eta-esta/")
+    emit("what-happens-if-you-travel-without-an-eta/index.html", page_without_eta(), "/what-happens-if-you-travel-without-an-eta/")
     emit("compare/index.html", page_compare(), "/compare/")
     emit("transit/index.html", page_transit(), "/transit/")
     emit("changes/index.html", page_changes(), "/changes/")
